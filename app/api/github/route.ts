@@ -1,1 +1,0 @@
-import {getGitHub} from '@/lib/github';export const revalidate=3600;export async function GET(){const data=await getGitHub();return Response.json(data,{headers:{'Cache-Control':'public, s-maxage=3600, stale-while-revalidate=3600'}});}

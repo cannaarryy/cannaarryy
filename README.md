@@ -83,17 +83,11 @@ Solo se muestran proyectos con repositorio público y documentación comprobada.
 
 <div align="center"><img src="generated/overview.svg" width="49%" alt="GitHub stats"> <img src="generated/languages.svg" width="49%" alt="Top languages"></div>
 
-Estadísticas de repositorios públicos generadas localmente por GitHub Actions. Las gráficas de contribuciones se activan al disponer de datos reales.
+Estadísticas de repositorios públicos generadas localmente por GitHub Actions. El calendario se actualiza mediante GitHub Actions.
 
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="generated/contributions-light.svg">
-  <img src="generated/contributions-dark.svg" width="100%" alt="GitHub contribution skyline">
-</picture>
-
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset="generated/snake-light.svg">
-  <img src="generated/snake-dark.svg" width="100%" alt="Animated GitHub contribution trail">
-</picture>
+<!-- CONTRIBUTIONS_START -->
+[Ver calendario de contribuciones real en GitHub →](https://github.com/cannaarryy#contribution-activity)
+<!-- CONTRIBUTIONS_END -->
 
 ---
 

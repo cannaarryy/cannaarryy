@@ -1,1 +1,1 @@
-import type {NextConfig} from 'next';const config:NextConfig={async redirects(){return [{source:'/',destination:'/es',permanent:false}]},poweredByHeader:false};export default config;
+import type {NextConfig} from 'next';const basePath=process.env.NEXT_PUBLIC_BASE_PATH||'';const config:NextConfig={output:'export',trailingSlash:true,basePath,images:{unoptimized:true},poweredByHeader:false};export default config;

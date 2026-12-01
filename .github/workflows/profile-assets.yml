@@ -1,12 +1,15 @@
 name: Generate portfolio assets
 on:
+  push:
+    branches: [main]
+    paths: ['scripts/build-contributions.mjs', 'scripts/parse-calendar.mjs', 'data/projects.json', '.github/workflows/profile-assets.yml']
   schedule:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: portfolio-assets-${{ github.ref }}
+  group: profile-assets-main
   cancel-in-progress: false
 jobs:
   generate:
@@ -15,13 +18,15 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4.2.2
+        with:
+          ref: main
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: '22'
       - uses: actions/setup-python@v5.6.0
         with:
           python-version: '3.12'
-      - run: npm run assets
+      - run: node scripts/build-assets.mjs
       - name: Public repository statistics
         continue-on-error: true
         run: node scripts/build-stats.mjs
@@ -32,21 +37,11 @@ jobs:
         run: node scripts/build-contributions.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          CONTRIBUTIONS_TOKEN: ${{ secrets.CONTRIBUTIONS_TOKEN }}
-      - name: Optional WebGL preview
-        continue-on-error: true
-        run: |
-          npm install --no-audit --no-fund
-          npm run build
-          npx playwright install --with-deps chromium
-          npm run start -- --hostname 127.0.0.1 > /tmp/portfolio-preview.log 2>&1 &
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:3000/es >/dev/null && break; sleep 2; done
-          node scripts/record-preview.mjs
       - name: Commit generated assets
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets generated
+          git add assets generated data/contributions.json README.md README.en.md
           if ! git diff --cached --quiet; then
             git commit -m "chore(assets): update profile assets [skip ci]"
             git push

@@ -9,10 +9,10 @@
 - [ ] Validar render WebGL en móvil y escritorio, lector de pantalla y contraste.
 - [ ] Verificar GitHub GraphQL y generar assets reales, vídeo y tamaños.
 - [ ] Lighthouse móvil y bundle inicial: no medidos.
-- [ ] Configurar Vercel y URL, LinkedIn y CV si el autor quiere publicarlos.
+- [ ] Activar GitHub Pages y comprobar URL de producción; LinkedIn y CV opcionales.
 - [ ] Añadir nuevos proyectos solo después de su publicación y verificación.
-- [ ] Cámara por scroll unificada, captura real de proyectos, validar el formulario con un webhook configurado.
-- [ ] Fusionar rama tras CI y revisión.
+- [ ] Cámara por scroll unificada, captura real de proyectos, el formulario requiere backend externo si se desea.
+- [ ] Validar el despliegue de main mediante GitHub Pages.
 
 ## Repos fijados sugeridos
 

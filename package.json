@@ -8,14 +8,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/serve-static.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "assets": "node scripts/build-assets.mjs",
     "validate": "tsx scripts/validate.ts",
-    "prebuild": "tsx scripts/build-layout.ts"
+    "prebuild": "tsx scripts/build-layout.ts",
+    "postbuild": "node scripts/finish-export.mjs"
   },
   "dependencies": {
     "next": "^16.4.0",

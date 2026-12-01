@@ -1,11 +1,20 @@
-import {writeFileSync,mkdirSync,renameSync} from 'node:fs';
-const token=process.env.CONTRIBUTIONS_TOKEN||process.env.GITHUB_TOKEN;
-if(!token)throw new Error('No GitHub GraphQL token configured');
+import {writeFileSync,mkdirSync,renameSync,readFileSync} from 'node:fs';
+import {parseCalendar} from './parse-calendar.mjs';
+let weeks;
+const token=process.env.GITHUB_TOKEN;
+try{
+const response=await fetch('https://github.com/users/cannaarryy/contributions',{headers:{'User-Agent':'Mozilla/5.0 (compatible; CanaryPortfolio/1.0)','Accept':'text/html','Accept-Language':'en-US,en;q=0.9'},signal:AbortSignal.timeout(15000)});
+if(!response.ok)throw new Error('Public calendar HTTP '+response.status);
+weeks=parseCalendar(await response.text());
+console.log('Read public GitHub calendar: '+weeks.length+' weeks');
+}catch(error){
+console.warn('Public calendar unavailable:',error.message);
+if(!token)throw error;
 const query='query {user(login:"cannaarryy"){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}';
 const res=await fetch('https://api.github.com/graphql',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({query}),signal:AbortSignal.timeout(15000)});
-const result=await res.json();
-if(!res.ok||result.errors?.length)throw new Error('GitHub API unavailable');
-const weeks=result.data?.user?.contributionsCollection?.contributionCalendar?.weeks;
+const result=await res.json();if(!res.ok||result.errors?.length)throw new Error('GitHub API unavailable');
+weeks=result.data?.user?.contributionsCollection?.contributionCalendar?.weeks;
+}
 if(!Array.isArray(weeks)||weeks.length<1||weeks.length>54||weeks.some(w=>!Array.isArray(w.contributionDays)||w.contributionDays.length>7||w.contributionDays.some(d=>!Number.isInteger(d.contributionCount)||d.contributionCount<0||!/^\d{4}-\d{2}-\d{2}$/.test(d.date))))throw new Error('Invalid contribution data');
 const days=weeks.flatMap((w,x)=>w.contributionDays.map(d=>({...d,x,y:new Date(d.date+'T00:00:00Z').getUTCDay()})));
 const sum=days.reduce((a,d)=>a+d.contributionCount,0);const max=Math.max(1,...days.map(d=>d.contributionCount));mkdirSync('generated',{recursive:true});
@@ -17,3 +26,10 @@ save('contributions-'+theme+'.svg',head+blocks+'</svg>');
 const cells=days.map(d=>'<rect x="'+(35+d.x*21)+'" y="'+(69+d.y*21)+'" width="16" height="16" rx="3" fill="'+(d.contributionCount?c[Math.min(2,Math.floor(d.contributionCount/max*3))]:base)+'"><title>'+d.date+' — '+d.contributionCount+'</title></rect>').join('');
 const route=Array.from({length:weeks.length},(_,x)=>Array.from({length:7},(_,i)=>[43+x*21,77+(x%2?6-i:i)*21])).flat().map((p,i)=>(i?'L':'M')+p.join(' ')).join(' ');
 save('snake-'+theme+'.svg','<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="244" viewBox="0 0 1200 244"><rect x="1" y="1" width="1198" height="242" rx="16" fill="'+bg+'" stroke="'+edge+'"/><text x="35" y="39" fill="'+text+'" font-family="system-ui,sans-serif" font-size="20">CONTRIBUTION TRAIL</text>'+cells+'<path d="'+route+'" fill="none" stroke="#f0b976" stroke-width="5" stroke-linecap="round" stroke-dasharray="42 12000"><animate attributeName="stroke-dashoffset" from="0" to="-8500" dur="25s" repeatCount="indefinite"/></path></svg>');}
+
+mkdirSync('data',{recursive:true});writeFileSync('data/contributions.json.tmp',JSON.stringify({source:'github',updatedAt:new Date().toISOString(),days:days.map(d=>({date:d.date,count:d.contributionCount}))},null,2)+'\n');renameSync('data/contributions.json.tmp','data/contributions.json');
+for(const [file,lang] of [['README.md','es'],['README.en.md','en']]){
+const current=readFileSync(file,'utf8');
+const block='<picture>\n  <source media="(prefers-color-scheme: light)" srcset="generated/contributions-light.svg">\n  <img src="generated/contributions-dark.svg" width="100%" alt="GitHub contribution skyline">\n</picture>\n\n<picture>\n  <source media="(prefers-color-scheme: light)" srcset="generated/snake-light.svg">\n  <img src="generated/snake-dark.svg" width="100%" alt="Animated GitHub contribution trail">\n</picture>\n\n'+(lang==='es'?'[Calendario original de GitHub](https://github.com/cannaarryy#contribution-activity)':'[Original GitHub calendar](https://github.com/cannaarryy#contribution-activity)');
+const next=current.replace(/<!-- CONTRIBUTIONS_START -->[\s\S]*?<!-- CONTRIBUTIONS_END -->/,'<!-- CONTRIBUTIONS_START -->\n'+block+'\n<!-- CONTRIBUTIONS_END -->');writeFileSync(file,next);
+}

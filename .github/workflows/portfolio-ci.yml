@@ -1,7 +1,7 @@
 name: Portfolio CI
 on:
   push:
-    branches: [portfolio-v4, main]
+    branches: [main]
     paths-ignore: ['generated/**', 'assets/**']
   pull_request:
   workflow_dispatch:
