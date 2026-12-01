@@ -26,7 +26,7 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
           const mat=old.clone();mat.envMapIntensity=.6;
           if(old.name==='Snow_Shirt'){mat.color.set('#171a21');mat.roughness=.78;}
           if(old.name==='Snow_BodySkin'){mat.color.set('#222530');mat.roughness=.83;}
-          if(old.name==='Snow_Skin'){mat.roughness=.6;mat.metalness=0;}
+          if(old.name==='Snow_Skin'){mat.color.setRGB(2.0,1.8,1.65);mat.roughness=.6;mat.metalness=0;}
           if(old.name==='Snow_Lips'){mat.color.set('#714141');mat.roughness=.74;}
           if(old.name==='Snow_Eyes')mat.roughness=.17;
           o.material=mat;
@@ -53,7 +53,9 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
     const turn=T.MathUtils.smoothstep(p,.02,.30),work=T.MathUtils.smoothstep(p,.32,.49);
     const k=reduced?1:1-Math.exp(-Math.min(delta,.05)*6),lerp=T.MathUtils.lerp;
     group.current.position.x=lerp(group.current.position.x,mobile?0:-turn*1.55,k);
-    group.current.rotation.y=lerp(group.current.rotation.y,-.06+turn*.12-work*1.17,k);
+    const idleTime=reduced?0:clock.elapsedTime;
+    const idleTurn=Math.sin(idleTime*.24)*.045*(1-work);
+    group.current.rotation.y=lerp(group.current.rotation.y,-.06+turn*.12-work*1.17+idleTurn,k);
     body.current.position.y=lerp(body.current.position.y,-work*.88,k);
     body.current.position.z=lerp(body.current.position.z,work*.30,k);
     body.current.scale.setScalar(2.2);
@@ -78,16 +80,19 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
       aim('Shin'+suffix,new T.Vector3(0,-1,0));
       aim('Foot'+suffix,new T.Vector3(0,-.34,.94));
     }
-    pose.current.yaw=lerp(pose.current.yaw,reduced?-.035:motion.current.x*.32*(1-work)-work*.12,k);
-    pose.current.pitch=lerp(pose.current.pitch,reduced?0:motion.current.y*.16*(1-work)+work*.10,k);
+    const idleYaw=Math.sin(idleTime*.42)*.09;
+    const idlePitch=Math.sin(idleTime*.31+.8)*.03;
+    pose.current.yaw=lerp(pose.current.yaw,reduced?-.035:motion.current.x*.32*(1-work)-work*.12+idleYaw,k);
+    pose.current.pitch=lerp(pose.current.pitch,reduced?0:motion.current.y*.16*(1-work)+work*.10+idlePitch,k);
     const head=character.bones.Head;
     head.quaternion.copy(character.rest.Head).premultiply(character.rest.Neck.clone().invert());
     head.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(pose.current.pitch,pose.current.yaw,0)));
     head.scale.setScalar(1.13);
-    if(!reduced)body.current.position.y+=Math.sin(clock.elapsedTime*1.25)*.002;
+    if(!reduced)body.current.position.y+=Math.sin(clock.elapsedTime*1.25)*.007;
     workstation.desk.position.y=lerp(workstation.desk.position.y,-3.5+turn*3.5,k);
     workstation.screenMaterial.emissive.set(['#4d4a84','#275d76','#6b426d'][mode]);
-    camera.position.set(0,lerp(camera.position.y,mobile?3.62:3.58-turn*.65,k),lerp(camera.position.z,mobile?3.3:3.5+turn*6.2,k));
+    camera.position.x=lerp(camera.position.x,Math.sin(idleTime*.17)*.055*(1-work),k);
+    camera.position.set(camera.position.x,lerp(camera.position.y,mobile?3.62:3.58-turn*.65,k),lerp(camera.position.z,mobile?3.3:3.5+turn*6.2,k));
     camera.lookAt(mobile?0:-turn*.10,mobile?3.60:3.55-turn*1.65,0);
     gl.domElement.dataset.headYaw=pose.current.yaw.toFixed(3);
     gl.domElement.dataset.cameraZ=camera.position.z.toFixed(3);

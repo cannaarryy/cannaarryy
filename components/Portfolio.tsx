@@ -17,8 +17,7 @@ const stack = [
 export default function Portfolio({locale, projects}: {locale: Locale; projects: Project[]; activity: Activity}) {
   const es = locale === 'es', d = dictionaries[locale];
   const base = process.env.NEXT_PUBLIC_BASE_PATH || '', other = es ? 'en' : 'es';
-  const [reduced, setReduced] = useState(true);
-  const [systemReduced, setSystemReduced] = useState(false);
+  const [reduced, setReduced] = useState(false);
   const [palette, setPalette] = useState(false);
   const [selected, setSelected] = useState<Project | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
@@ -26,7 +25,7 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
   const nav = [{id:'about', text:es?'Perfil':'About'}, {id:'projects', text:es?'Proyectos':'Work'}, {id:'contact', text:es?'Hablemos':'Connect'}];
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {setSystemReduced(media.matches); setReduced(media.matches);};
+    const sync = () => {setReduced(media.matches);};
     const raf = requestAnimationFrame(sync);
     media.addEventListener('change', sync);
     const key = (e: KeyboardEvent) => {
@@ -53,7 +52,6 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
       <div className="nav-actions">
         <a href={base+'/'+other+'/'} lang={other} aria-label={d.lang}>{locale.toUpperCase()}<span className="muted"> / {other.toUpperCase()}</span></a>
         <button className="command-toggle" onClick={()=>setPalette(true)} aria-label={d.commands}>⌘ K</button>
-        <button className="motion-toggle" onClick={()=>{if(!systemReduced) setReduced(v=>!v);}} aria-pressed={reduced} disabled={systemReduced} aria-label={systemReduced?(es?'Movimiento reducido por el sistema':'Motion reduced by system'):(reduced?d.motionOn:d.motion)}><span aria-hidden="true">{reduced?'▶':'Ⅱ'}</span><span>{es?'Animación':'Motion'}</span></button>
       </div>
     </header>
     <main id="main" data-reduced={reduced}>

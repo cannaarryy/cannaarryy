@@ -92,3 +92,23 @@ body{background:#070709}em{font-family:inherit;font-style:normal;font-weight:600
 .stack-section { background: #070709; }
 .contact-section { background: radial-gradient(ellipse at 70% 80%,#37214922,transparent 65%); }
 @media (max-width: 759px) { .hero-role .role-detail { display: none; } }
+@keyframes studio-aura {
+  0%,100% { transform: scale(.96); opacity: .48; }
+  50% { transform: scale(1.035); opacity: .92; }
+}
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .studio-halo { animation: studio-aura 8s ease-in-out infinite; }
+  .studio-halo:after { animation: studio-aura 11s ease-in-out -4s infinite reverse; }
+}
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+  .hero-copy>* { animation: hero-enter .7s both; }
+  .hero-copy>*:nth-child(2) { animation-delay: .08s; }
+  .hero-copy>*:nth-child(3) { animation-delay: .16s; }
+  .hero-role>* { animation: hero-enter .7s both; }
+  .hero-role>*:nth-child(1) { animation-delay: .28s; }
+  .hero-role>*:nth-child(2) { animation-delay: .4s; }
+}

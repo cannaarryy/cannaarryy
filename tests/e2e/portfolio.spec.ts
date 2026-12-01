@@ -60,7 +60,7 @@ test('human scene loads without runtime errors and respects viewport',async({pag
   await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
   await expect(page.locator('.studio-canvas canvas')).toBeVisible();
   await expect(page.locator('.studio-canvas')).toHaveCSS('opacity','1');
-  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>({ok:document.documentElement.scrollWidth<=innerWidth+1,scrollWidth:document.documentElement.scrollWidth,width:innerWidth,offenders:[...document.querySelectorAll('body *')].map(el=>({tag:el.tagName,className:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)})).filter(el=>el.right>innerWidth+1).slice(0,8)}))).toMatchObject({ok:true});
   await expect(page.getByRole('heading',{level:1})).toBeInViewport();
   expect(errors).toEqual([]);expect(failed).toEqual([]);
   await capture(page,info.project.name+'-hero');
@@ -72,6 +72,8 @@ test('cursor, camera, pose and horizontal scroll respond to actual input',async(
   const canvas=page.locator('.studio-canvas canvas');
   await expect(page.locator('main')).toHaveAttribute('data-reduced','false');
   await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
+  const idleYaw=Number(await canvas.getAttribute('data-head-yaw'));
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw')),{timeout:3000}).not.toBe(idleYaw);
   await page.mouse.move(80,400);
   await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeLessThan(-.10);
   await page.mouse.move(1350,400);
@@ -97,7 +99,7 @@ test('system reduced motion keeps scene static and all work accessible',async({p
   test.skip(info.project.name!=='reduced');
   await page.goto(base+'/es/');
   await expect(page.locator('main')).toHaveAttribute('data-reduced','true');
-  await expect(page.getByRole('button',{name:'Movimiento reducido por el sistema'})).toBeDisabled();
+  await expect(page.locator('.motion-toggle')).toHaveCount(0);
   await expect(page.locator('#projects')).not.toHaveClass(/is-pinned/);
   await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
   const canvas=page.locator('.studio-canvas canvas');
