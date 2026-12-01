@@ -31,15 +31,15 @@ def shellmat(name,color,rough,metal):
  m.use_backface_culling=False
  return m
 
-graphite=shellmat('Cowl - graphite ceramic',(.028,.033,.047),.43,.30)
-trim=shellmat('Ground titanium',(.055,.067,.088),.33,.58)
+graphite=shellmat('Cowl - graphite ceramic',(.018,.021,.029),.58,.18)
+trim=shellmat('Canary antique gold',(.42,.29,.12),.44,.46)
 cloth=shellmat('Cape - midnight twill',(.014,.017,.028),.74,.06)
 plates=shellmat('Armor - ballistic graphite',(.029,.035,.048),.52,.36)
 inset=shellmat('Visor gasket',(.005,.007,.012),.60,.05)
-visor=shellmat('Pearl optics',(.30,.39,.49),.25,.25)
+visor=shellmat('Smoked silver lenses',(.19,.24,.31),.32,.24)
 optic=visor.node_tree.nodes.get('Principled BSDF')
-optic.inputs['Emission Color'].default_value=(.08,.12,.17,1)
-optic.inputs['Emission Strength'].default_value=.12
+optic.inputs['Emission Color'].default_value=(.035,.045,.065,1)
+optic.inputs['Emission Strength'].default_value=.04
 
 # The changing lower edge exposes the jaw while covering the bridge and temples.
 def interp(t,points):
@@ -53,12 +53,12 @@ for band in range(11):
  row=[]
  for t in angles:
   a=abs(t)
-  lip=interp(a,[(0,1.562),(.20,1.585),(.32,1.587),(.69,1.559),(.88,1.515),(1.2,1.49),(1.8,1.492),(pi,1.498)])
+  lip=interp(a,[(0,1.582),(.20,1.586),(.32,1.587),(.69,1.559),(.88,1.515),(1.2,1.49),(1.8,1.492),(pi,1.498)])
   z=[lip,lip+.007,lip+.38*(1.638-lip),1.635+.012*min(a,.9),1.659+.016*min(a,.9),1.694,1.729,1.756,1.775,1.785,1.787][band]
   rx=[.101,.104,.125,.141,.145,.143,.132,.115,.084,.045,.001][band]
   front=[.164,.164,.160,.154,.150,.147,.141,.125,.095,.051,.001][band]
   back=[.132,.133,.137,.14,.142,.144,.139,.129,.100,.055,.001][band]
-  nose=exp(-(a/.20)**2)*[.016,.016,.018,.012,.005,0,0,0,0,0,0][band]
+  nose=exp(-(a/.34)**2)*[.060,.064,.048,.022,.005,0,0,0,0,0,0][band]
   row.append((rx*sin(t),-.036-(front if cos(t)>0 else back)*cos(t)-nose,z))
  rows.append(row)
 surface('Sculpted cowl',rows,graphite,'Head',True)
@@ -83,7 +83,7 @@ for s in [-1,1]:
  patch('Brow',[(.004,1.635),(.027,1.650),(.078,1.669),(.118,1.671),(.103,1.655),(.073,1.653),(.033,1.638),(.011,1.630)],graphite,.013,.007)
  # Swept ears share the contour and finish of the crown.
  ears=[]
- for z,cx,cy,rx,ry in [(1.698,.11,-.014,.030,.061),(1.735,.116,-.008,.033,.063),(1.773,.125,.003,.026,.049),(1.817,.134,.016,.018,.033),(1.871,.143,.034,.008,.014),(1.906,.147,.045,.0007,.001)]:
+ for z,cx,cy,rx,ry in [(1.698,.11,-.014,.030,.050),(1.725,.116,-.008,.033,.052),(1.752,.125,.003,.026,.041),(1.780,.134,.016,.018,.028),(1.813,.143,.034,.008,.012),(1.832,.147,.045,.0007,.001)]:
   ears.append([(s*(cx+rx*cos(t)),cy+ry*sin(t),z) for t in angles[::6]])
  surface('Swept ear '+str(s),ears,graphite,'Head',True)
 
@@ -115,20 +115,19 @@ def armor(name, outline, ridge, mat, joint):
 for s in [-1,1]:
  def panel(name,pts,ridge,mat=plates):
   armor(name+str(s),[(s*x,y,z) for x,y,z in pts],(s*ridge[0],ridge[1],ridge[2]),mat,'Chest')
- panel('Pectoral',[(.008,-.149,1.365),(.13,-.126,1.388),(.204,-.096,1.348),(.182,-.132,1.261),(.106,-.16,1.218),(.013,-.162,1.237)],(.090,-.186,1.303))
- for i in range(3):
-  z=1.203-i*.053
-  panel('Lateral abdominal '+str(i),[(.004,-.15,z),(.11,-.144,z+.021),(.145,-.101,z+.031),(.123,-.13,z-.019),(.018,-.158,z-.043)],(.069,-.168,z-.008))
  side='L' if s==1 else 'R'
  # Arm armor follows the forearm independently of the chest and cape.
  rows=[]
  for x,ry,rz in [(.461,.054,.056),(.468,.057,.058),(.485,.057,.060),(.612,.042,.044),(.644,.041,.043),(.649,.038,.040)]:
   rows.append([(s*x,.012+ry*cos(t),1.334+rz*sin(t)) for t in angles[::4]])
  surface('Vambrace '+side,rows,plates,'Forearm'+side,True)
-# A custom bat mark anchors the chest armor.
-def chest_point(x,z):
- return (x,-.188+max(0,abs(x)-.025)*.45,z)
-wing=[(0,1.343),(.026,1.366),(.044,1.343),(.073,1.354),(.118,1.354),(.158,1.371),(.144,1.340),(.128,1.320),(.151,1.305),(.111,1.311),(.082,1.291),(.057,1.315),(.025,1.295),(0,1.317)]
-for s in [-1,1]:
- outline=[chest_point(s*x,z) for x,z in wing]
- armor('Canary night emblem '+str(s),outline,(s*.075,-.192,1.332),trim,'Chest')
+# A muted brass oval makes the small, original bat silhouette legible at distance.
+badge=shellmat('Canary insignia brass',(.44,.33,.15),.62,.28)
+ink=shellmat('Canary insignia graphite',(.012,.014,.020),.64,.18)
+oval=[(.125*cos(2*pi*i/48),-.165,1.338+.036*sin(2*pi*i/48)) for i in range(48)]
+base=finish('Canary chest badge',oval,[tuple(range(48))],badge,'Chest',False)
+bm=bmesh.new();bm.from_mesh(base.data);bmesh.ops.triangulate(bm,faces=list(bm.faces));bm.to_mesh(base.data);bm.free()
+bat=[(0,.34),(-.08,.18),(-.15,.42),(-.22,.24),(-.49,.37),(-.38,.13),(-.50,-.02),(-.29,-.08),(-.22,-.28),(-.10,-.18),(-.04,-.35),(0,-.17),(.04,-.35),(.10,-.18),(.22,-.28),(.29,-.08),(.50,-.02),(.38,.13),(.49,.37),(.22,.24),(.15,.42),(.08,.18)]
+mark_points=[(x*.180,-.168,1.338+z*.070) for x,z in bat]
+mark=finish('Canary bat insignia',mark_points,[tuple(range(len(mark_points)))],ink,'Chest',False)
+bm=bmesh.new();bm.from_mesh(mark.data);bmesh.ops.triangulate(bm,faces=list(bm.faces));bm.to_mesh(mark.data);bm.free()

@@ -24,9 +24,10 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
         const old=o.material as T.MeshStandardMaterial;
         if(!Array.isArray(old)){
           const mat=old.clone();mat.envMapIntensity=.6;
-          if(old.name==='Snow_Shirt'){mat.color.set('#78839a');mat.roughness=.92;}
+          if(old.name==='Snow_Shirt'){mat.color.set('#171a21');mat.roughness=.78;}
           if(old.name==='Snow_BodySkin'){mat.color.set('#222530');mat.roughness=.83;}
           if(old.name==='Snow_Skin'){mat.roughness=.6;mat.metalness=0;}
+          if(old.name==='Snow_Lips'){mat.color.set('#714141');mat.roughness=.74;}
           if(old.name==='Snow_Eyes')mat.roughness=.17;
           o.material=mat;
         }
@@ -97,8 +98,8 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
   return <>
     <ambientLight intensity={.22}/>
     <hemisphereLight args={['#b9c9ed','#040509',.55]}/>
-    <directionalLight position={[1.5,6,5]} intensity={3.1} color="#ffecdf" castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.001} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={7} shadow-camera-bottom={-3}/>
-    <directionalLight position={[-4,3.8,1]} intensity={1.5} color="#7f9bff"/>
+    <directionalLight position={[1.5,6,5]} intensity={2.5} color="#ffecdf" castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.001} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={7} shadow-camera-bottom={-3}/>
+    <directionalLight position={[-4,3.8,1]} intensity={1.7} color="#7f9bff"/>
     <directionalLight position={[2,4.4,-3]} intensity={5.5} color="#b188ff"/>
     <group ref={group}><group ref={body} scale={2.2}><primitive object={character.scene} dispose={null}/></group><primitive object={workstation.desk} dispose={null}/></group>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.2,0]} receiveShadow><planeGeometry args={[200,200]}/><shadowMaterial transparent opacity={.35}/></mesh>

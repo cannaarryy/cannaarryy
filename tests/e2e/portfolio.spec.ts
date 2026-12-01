@@ -119,7 +119,7 @@ test('WebGL failure preserves human poster, navigation and project access',async
     } as typeof original;
   });
   await page.goto(base+'/es/');
-  await expect(page.locator('.scene-note')).toContainText('Vista estática');
+  await expect(page.locator('.scene-note')).toHaveCount(0);
   await expect(page.locator('.studio-poster')).toBeVisible();
   await expect(page.getByRole('heading',{level:1})).toBeVisible();
   await page.getByRole('button',{name:'ClientFlow',exact:true}).click();
