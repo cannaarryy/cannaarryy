@@ -86,7 +86,17 @@ Only projects with public repositories and verified documentation are featured. 
 Public repository statistics generated locally by GitHub Actions. The calendar is updated by GitHub Actions.
 
 <!-- CONTRIBUTIONS_START -->
-[View actual GitHub contribution calendar →](https://github.com/cannaarryy#contribution-activity)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="generated/contributions-light.svg">
+  <img src="generated/contributions-dark.svg" width="100%" alt="GitHub contribution skyline">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="generated/snake-light.svg">
+  <img src="generated/snake-dark.svg" width="100%" alt="Animated GitHub contribution trail">
+</picture>
+
+[Original GitHub calendar](https://github.com/cannaarryy#contribution-activity)
 <!-- CONTRIBUTIONS_END -->
 
 ---
