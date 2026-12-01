@@ -32,3 +32,7 @@ ProjectJourney presenta capítulos sincronizados con el scroll, selección direc
 ## Canary Island
 
 Inspiración de interacción: tutorial de JavaScript Mastery (https://www.youtube.com/watch?v=FkowOdMjvYo) y su repositorio público, consultados como documentación; no se reutilizaron sus modelos ni código. La isla volcánica es una escena procedural propia con seis estaciones, navegación por arrastre, flechas, clic y enlaces. El SVG original sustituye WebGL si no está disponible o se solicita movimiento reducido. La primera referencia de YouTube no pudo verificarse. No se midió Lighthouse.
+
+## Creative systems / avatar edition
+
+Referencia de interacción estudiada: Moncy Yohannan — https://github.com/MoncyDev/Portfolio-Website y https://www.moncy.dev/. Su PPL v1.0 solo permite aprendizaje e inspiración, no la réplica ni uso de assets originales. Esta edición usa un avatar robótico procedural propio, geometría y SVG originales, composición grafito/ámbar, scroll nativo con ScrollTrigger para pose y estación de trabajo, paneles de especialidades y galería horizontal manual con scroll snap. No se ha copiado código, avatar, diseño completo ni plugins de prueba. En movimiento reducido o móvil se mantiene una presentación lineal. Se conservan exclusivamente proyectos públicos verificados. La isla y la galería anterior quedan como código histórico, no como interfaz activa. La web de referencia no proporcionó un render visual inspeccionable; las decisiones se basan en su código público. Lighthouse aún no medido.
