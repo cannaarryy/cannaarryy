@@ -96,8 +96,9 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
     }
     const idleYaw=Math.sin(idleTime*.42)*.09;
     const idlePitch=Math.sin(idleTime*.31+.8)*.03;
-    pose.current.yaw=lerp(pose.current.yaw,reduced?-.035:motion.current.x*.32*(1-work)-work*.12+idleYaw,k);
-    pose.current.pitch=lerp(pose.current.pitch,reduced?0:motion.current.y*.16*(1-work)+work*.10+idlePitch,k);
+    const cursorYaw=lerp(.32,.20,work),cursorPitch=lerp(.16,.12,work);
+    pose.current.yaw=lerp(pose.current.yaw,reduced?-.035:motion.current.x*cursorYaw-work*.12+idleYaw,k);
+    pose.current.pitch=lerp(pose.current.pitch,reduced?0:motion.current.y*cursorPitch+work*.10+idlePitch,k);
     const head=character.bones.Head;
     head.quaternion.copy(character.rest.Head).premultiply(character.rest.Neck.clone().invert());
     head.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(pose.current.pitch,pose.current.yaw,0)));

@@ -85,6 +85,10 @@ test('cursor, camera, pose and horizontal scroll respond to actual input',async(
   await page.locator('#specialties').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   await expect.poll(async()=>Number(await canvas.getAttribute('data-camera-z'))).toBeGreaterThan(openingZ+2);
   await expect.poll(async()=>Number(await canvas.getAttribute('data-desk-y'))).toBeGreaterThan(-.2);
+  await page.mouse.move(80,400);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeLessThan(-.14);
+  await page.mouse.move(1350,400);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeGreaterThan(-.08);
   await capture(page,'desktop-workstation');
   await page.locator('#projects').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   await expect(page.locator('#projects')).toHaveClass(/is-pinned/);
