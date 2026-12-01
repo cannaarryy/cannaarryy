@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "owner": "cannaarryy",
+  "projects": [
+    {
+      "id": "clientflow",
+      "name": "ClientFlow",
+      "category": "web",
+      "status": "published",
+      "summary": {
+        "es": "CRM para clientes, proyectos, tareas, portal privado y automatizaciones. Versión documentada v0.2.",
+        "en": "CRM for clients, projects, tasks, private portals and automation. Documented v0.2."
+      },
+      "stack": [
+        "React",
+        "TypeScript",
+        "Express",
+        "Prisma",
+        "SQLite",
+        "Vitest"
+      ],
+      "repo": "https://github.com/cannaarryy/clientflow",
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      }
+    },
+    {
+      "id": "notyx-logs",
+      "name": "Notyx Logs",
+      "category": "fivem",
+      "status": "published",
+      "summary": {
+        "es": "Registro de eventos de FiveM en Discord con categorías configurables.",
+        "en": "FiveM event logging to Discord with configurable categories."
+      },
+      "stack": [
+        "Lua",
+        "ox_lib",
+        "Discord webhooks"
+      ],
+      "repo": "https://github.com/cannaarryy/Notyx-logs",
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      }
+    },
+    {
+      "id": "notyx-fps",
+      "name": "Notyx FPS Booster",
+      "category": "fivem",
+      "status": "published",
+      "summary": {
+        "es": "Presets gráficos y contador de FPS en tiempo real para FiveM.",
+        "en": "Graphics presets and real-time FPS display for FiveM."
+      },
+      "stack": [
+        "Lua",
+        "FiveM"
+      ],
+      "repo": "https://github.com/cannaarryy/notyx-fps-booster",
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      }
+    },
+    {
+      "id": "oryx-logs",
+      "name": "ORYX Logs",
+      "category": "fivem",
+      "status": "in-progress",
+      "summary": {
+        "es": "Sistema de logs del ecosistema ORYX; alcance pendiente de confirmar.",
+        "en": "ORYX logging system; scope awaiting confirmation."
+      },
+      "stack": [
+        "Lua"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-bot",
+      "name": "ORYX-Bot",
+      "category": "bots",
+      "status": "in-progress",
+      "summary": {
+        "es": "Bot de comunidad y administración; funcionalidades pendientes de confirmar.",
+        "en": "Community and administration bot; features awaiting confirmation."
+      },
+      "stack": [
+        "Discord"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-pause",
+      "name": "ORYX Pausemenu",
+      "category": "fivem",
+      "status": "in-progress",
+      "summary": {
+        "es": "Personalización del menú de pausa de FiveM.",
+        "en": "FiveM pause menu customization."
+      },
+      "stack": [
+        "Lua",
+        "FiveM"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-police",
+      "name": "ORYX Police MLO",
+      "category": "fivem",
+      "status": "in-progress",
+      "summary": {
+        "es": "Proyecto de interior policial para FiveM.",
+        "en": "Police interior project for FiveM."
+      },
+      "stack": [
+        "CodeWalker",
+        "Blender"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-mlo",
+      "name": "ORYX MLO Creator",
+      "category": "tools",
+      "status": "in-progress",
+      "summary": {
+        "es": "Herramienta de creación de interiores; alcance pendiente.",
+        "en": "Interior creation tool; scope awaiting confirmation."
+      },
+      "stack": [
+        "CodeWalker"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-mapping",
+      "name": "ORYX Mapping Studio",
+      "category": "tools",
+      "status": "in-progress",
+      "summary": {
+        "es": "Proyecto de herramientas de mapping para Blender.",
+        "en": "Mapping tools project for Blender."
+      },
+      "stack": [
+        "Blender",
+        "Sollumz"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-halloween",
+      "name": "ORYX Halloween",
+      "category": "fivem",
+      "status": "in-progress",
+      "summary": {
+        "es": "Proyecto temático de Halloween para FiveM.",
+        "en": "Halloween-themed FiveM project."
+      },
+      "stack": [
+        "Lua",
+        "FiveM"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-crime",
+      "name": "ORYX Crime",
+      "category": "fivem",
+      "status": "in-progress",
+      "summary": {
+        "es": "Proyecto de mecánicas de rol ilegal.",
+        "en": "Crime roleplay mechanics project."
+      },
+      "stack": [
+        "Lua"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-vehicle",
+      "name": "ORYX Vehicle Customizer",
+      "category": "fivem",
+      "status": "in-progress",
+      "summary": {
+        "es": "Proyecto de personalización de vehículos.",
+        "en": "Vehicle customization project."
+      },
+      "stack": [
+        "Lua"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-appearance",
+      "name": "ORYX Appearance",
+      "category": "fivem",
+      "status": "in-progress",
+      "summary": {
+        "es": "Personalización de personajes e interfaz de apariencia.",
+        "en": "Character customization and appearance interface."
+      },
+      "stack": [
+        "Lua",
+        "Qbox",
+        "NUI"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "notyx-resources",
+      "name": "Notyx FiveM Resources",
+      "category": "fivem",
+      "status": "in-progress",
+      "summary": {
+        "es": "Colección de recursos para FiveM; alcance pendiente.",
+        "en": "FiveM resources collection; scope awaiting confirmation."
+      },
+      "stack": [
+        "Lua"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-web",
+      "name": "ORYX Roleplay Web",
+      "category": "web",
+      "status": "private",
+      "summary": {
+        "es": "Proyecto web de la comunidad ORYX.",
+        "en": "ORYX community web project."
+      },
+      "stack": [
+        "Web"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-horror",
+      "name": "ORYX Horror Studio Pipeline",
+      "category": "automation",
+      "status": "in-progress",
+      "summary": {
+        "es": "Proyecto de automatización de producción audiovisual.",
+        "en": "Audiovisual production automation project."
+      },
+      "stack": [
+        "n8n",
+        "FFmpeg"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "relatos",
+      "name": "Relatos Medianoche Studio",
+      "category": "automation",
+      "status": "in-progress",
+      "summary": {
+        "es": "Flujo de creación de relatos de terror; herramientas pendientes de validar.",
+        "en": "Horror storytelling workflow; tools awaiting verification."
+      },
+      "stack": [
+        "Video"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "opencut",
+      "name": "OpenCut",
+      "category": "tools",
+      "status": "in-progress",
+      "summary": {
+        "es": "Proyecto de editor de vídeo; implementación pendiente de verificar.",
+        "en": "Video editor project; implementation awaiting verification."
+      },
+      "stack": [],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "pueblo",
+      "name": "El Pueblo Duerme",
+      "category": "games",
+      "status": "in-progress",
+      "summary": {
+        "es": "Proyecto de juego de deducción social.",
+        "en": "Social deduction game project."
+      },
+      "stack": [],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "zivora",
+      "name": "ZIVORA",
+      "category": "tools",
+      "status": "in-progress",
+      "summary": {
+        "es": "Proyecto pendiente de confirmar su descripción y estado.",
+        "en": "Project description and status awaiting confirmation."
+      },
+      "stack": [],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    },
+    {
+      "id": "oryx-skills",
+      "name": "ORYX Claude Skills",
+      "category": "automation",
+      "status": "in-progress",
+      "summary": {
+        "es": "Colección de skills y flujos de IA; alcance pendiente de validar.",
+        "en": "AI skills and workflows collection; scope awaiting verification."
+      },
+      "stack": [
+        "AI"
+      ],
+      "repo": null,
+      "demo": null,
+      "images": [],
+      "relations": [],
+      "highlights": {
+        "es": [],
+        "en": []
+      },
+      "TODO_VERIFY": true
+    }
+  ]
+}

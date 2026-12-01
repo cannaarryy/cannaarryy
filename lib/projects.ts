@@ -1,0 +1,1 @@
+import raw from '../data/projects.json';import {dataSchema} from './project-schema';export const projectData=dataSchema.parse(raw);export const projects=projectData.projects;

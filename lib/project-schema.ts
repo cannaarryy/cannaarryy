@@ -1,0 +1,7 @@
+import {z} from 'zod';
+export const categories=['fivem','bots','web','automation','games','tools'] as const;
+const bilingual=z.object({es:z.string().min(1),en:z.string().min(1)});
+export const projectSchema=z.object({id:z.string().regex(/^[a-z0-9-]+$/),name:z.string().min(1),category:z.enum(categories),status:z.enum(['published','in-progress','private']),summary:bilingual,stack:z.array(z.string()),repo:z.string().url().nullable(),demo:z.string().url().nullable(),images:z.array(z.string()),relations:z.array(z.string()),highlights:z.object({es:z.array(z.string()),en:z.array(z.string())}),TODO_VERIFY:z.boolean().optional()}).superRefine((p,ctx)=>{if(p.status==='private'&&p.repo)ctx.addIssue({code:'custom',message:'Private repository link must be null'});if(p.status==='published'&&!p.repo)ctx.addIssue({code:'custom',message:'Published project needs repository URL'})});
+export const dataSchema=z.object({version:z.literal(1),owner:z.literal('cannaarryy'),projects:z.array(projectSchema)}).superRefine((data,ctx)=>{const ids=new Set(data.projects.map(p=>p.id));if(ids.size!==data.projects.length)ctx.addIssue({code:'custom',message:'Duplicate project IDs'});for(const p of data.projects)for(const r of p.relations)if(!ids.has(r)||r===p.id)ctx.addIssue({code:'custom',message:'Invalid relation '+p.id+' -> '+r})});
+export type Project=z.infer<typeof projectSchema>;
+export type Locale='es'|'en';
