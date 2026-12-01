@@ -1,0 +1,1 @@
+import {writeFileSync} from 'node:fs';import {projects} from '../lib/projects';import {graphLayout} from '../lib/layout';writeFileSync('data/ecosystem-layout.json',JSON.stringify(graphLayout(projects),null,2)+'\n');

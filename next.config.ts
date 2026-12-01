@@ -1,0 +1,1 @@
+import type {NextConfig} from 'next';const config:NextConfig={async redirects(){return [{source:'/',destination:'/es',permanent:false}]},poweredByHeader:false};export default config;

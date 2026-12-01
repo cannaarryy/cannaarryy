@@ -1,0 +1,1 @@
+import {projectData} from '../lib/projects';console.log('Validated '+projectData.projects.length+' projects');
