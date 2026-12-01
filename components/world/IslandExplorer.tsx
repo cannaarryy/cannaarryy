@@ -1,0 +1,21 @@
+'use client';
+import {useState,useRef,useMemo} from 'react';
+import dynamic from 'next/dynamic';
+import type {Locale,Project} from '@/lib/project-schema';
+import {dictionaries} from '@/lib/i18n';
+import {getStations,stationAngle} from './stations';
+const IslandScene=dynamic(()=>import('./IslandScene'),{ssr:false});
+export default function IslandExplorer({projects,locale,reduced,webgl,mobile,visible,onFail}:{projects:Project[];locale:Locale;reduced:boolean;webgl:boolean;mobile:boolean;visible:boolean;onFail:()=>void}){
+const es=locale==='es',d=dictionaries[locale],stations=useMemo(()=>getStations(projects,locale),[projects,locale]);const [active,setActive]=useState(0),[angle,setAngle]=useState(0);const drag=useRef<{x:number;angle:number;moved:boolean}|null>(null);const activeStation=stations[active];const base=process.env.NEXT_PUBLIC_BASE_PATH||'';
+function select(i:number){const next=(i+stations.length)%stations.length;setActive(next);setAngle(-stationAngle(next,stations.length))}
+function endDrag(){const current=drag.current;if(!current)return;drag.current=null;if(current.moved){const turn=2*Math.PI;const normalized=((-current.angle%turn)+turn)%turn;const i=Math.round(normalized/turn*stations.length)%stations.length;select(i);}}
+return <section id="home" className="island-hero" aria-label={es?'Mundo 3D de Canary':'Canary 3D world'}>
+<div className="island-sky" aria-hidden="true"/><div className="island-main shell"><div className="island-heading"><p className="eyebrow"><span className="signal"/> {d.open}</p><p className="island-kicker">CANARY / {es?'PORTFOLIO INTERACTIVO':'INTERACTIVE PORTFOLIO'}</p><h1>{d.headline}</h1><p>{d.intro}</p></div>
+<div className="island-stage" aria-label={es?'Escenario interactivo. Usa las flechas o arrastra horizontalmente.':'Interactive stage. Use arrows or drag horizontally.'} tabIndex={0} role="group" onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(active+(e.key==='ArrowRight'?1:-1));}} onPointerDown={e=>{if(reduced||e.button!==0)return;drag.current={x:e.clientX,angle,moved:false};}} onPointerMove={e=>{if(!drag.current)return;const delta=e.clientX-drag.current.x;if(Math.abs(delta)>6){drag.current.moved=true;if(!e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.setPointerCapture(e.pointerId);const next=angle+(delta*.006);drag.current.angle=next;drag.current.x=e.clientX;setAngle(next)}}} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={()=>{if(drag.current&&!drag.current.moved)drag.current=null}}>
+<div className="island-fallback" style={{backgroundImage:'url('+base+'/world/island.svg)'}} aria-hidden="true"/>
+{webgl&&visible&&!reduced&&<div className="island-canvas" aria-hidden="true"><IslandScene stations={stations} active={active} angle={angle} reduced={reduced} mobile={mobile} onSelect={select} onFail={onFail}/></div>}
+<div className="island-stage-label"><span>28° N / ATLANTIC</span><span>{es?'ISLA DIGITAL':'DIGITAL ISLAND'}</span></div>
+<div className="island-hint">{es?'← →  GIRA LA ISLA · ARRASTRA / TECLADO':'← →  ROTATE ISLAND · DRAG / KEYBOARD'}</div></div>
+<div className="island-info" aria-live="polite" style={{'--station-color':activeStation.color} as React.CSSProperties}><span className="island-number">0{active+1} / 0{stations.length}</span><h2>{activeStation.title}</h2><p>{activeStation.description}</p><a className="island-action" href={activeStation.link}>{activeStation.label} ↗</a></div>
+</div><div className="shell island-navigation"><div className="island-arrow-group"><button type="button" aria-label={es?'Estación anterior':'Previous station'} onClick={()=>select(active-1)}>←</button><button type="button" aria-label={es?'Estación siguiente':'Next station'} onClick={()=>select(active+1)}>→</button></div><div className="island-destinations" role="group" aria-label={es?'Destinos de la isla':'Island destinations'}>{stations.map((s,i)=><button type="button" key={s.id} aria-pressed={i===active} onClick={()=>select(i)}><span>0{i+1}</span>{s.title}</button>)}</div><a className="island-classic" href="#projects">{es?'Ver portfolio clásico':'View classic portfolio'} ↓</a></div>
+</section>}

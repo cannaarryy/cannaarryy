@@ -28,3 +28,7 @@ Para Vercel (alternativa, no necesaria): importar el repositorio, framework Next
 ## Galería interactiva
 
 ProjectJourney presenta capítulos sincronizados con el scroll, selección directa y tres estados de representación por proyecto. Las ilustraciones son conceptuales y no simulan métricas ni una demo real. En movimiento reducido el recorrido es lineal y los controles siguen operativos. Las referencias TikTok no estuvieron disponibles para inspección; el diseño es una interpretación propia del objetivo de interacción.
+
+## Canary Island
+
+Inspiración de interacción: tutorial de JavaScript Mastery (https://www.youtube.com/watch?v=FkowOdMjvYo) y su repositorio público, consultados como documentación; no se reutilizaron sus modelos ni código. La isla volcánica es una escena procedural propia con seis estaciones, navegación por arrastre, flechas, clic y enlaces. El SVG original sustituye WebGL si no está disponible o se solicita movimiento reducido. La primera referencia de YouTube no pudo verificarse. No se midió Lighthouse.
