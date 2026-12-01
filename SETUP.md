@@ -24,3 +24,7 @@ No ejecuta Node.js en el servidor. La web consume el JSON compilado, no expone s
 La escena protagonista es un nudo toroidal metálico (geometría procedural Three.js) con aros orbitales. El movimiento al cursor y scroll es acotado. Parallax por tres capas SVG originales en public/cinema. GSAP ScrollTrigger solo se activa en escritorio con movimiento permitido; no se sustituye el scroll nativo. Las ilustraciones de las tarjetas son conceptuales, no capturas. Reemplázalas por capturas reales si las publicas. En pantallas pequeñas se reduce geometría y DPR y las escenas de datos usan alternativas estáticas. En movimiento reducido el hero utiliza SVG. No se publica email ni enlaces sociales sin confirmar.
 
 Para Vercel (alternativa, no necesaria): importar el repositorio, framework Next.js, sin NEXT_PUBLIC_BASE_PATH, configurar NEXT_PUBLIC_SITE_URL con el dominio real. Build npm run build, output out. La publicación activa continúa en GitHub Pages.
+
+## Galería interactiva
+
+ProjectJourney presenta capítulos sincronizados con el scroll, selección directa y tres estados de representación por proyecto. Las ilustraciones son conceptuales y no simulan métricas ni una demo real. En movimiento reducido el recorrido es lineal y los controles siguen operativos. Las referencias TikTok no estuvieron disponibles para inspección; el diseño es una interpretación propia del objetivo de interacción.
