@@ -1,29 +1,79 @@
 'use client';
-import {useEffect,useRef,useState} from 'react';import dynamic from 'next/dynamic';import {Command} from 'cmdk';import {categories,type Locale,type Project} from '@/lib/project-schema';import {dictionaries,sectionIds} from '@/lib/i18n';import {heightFor,type Day} from '@/lib/skyline';import ProjectCard from './cinematic/ProjectCard';import {useCinematicScroll} from './cinematic/useCinematicScroll';
+import {useEffect, useRef, useState} from 'react';
+import {Command} from 'cmdk';
+import type {Locale, Project} from '@/lib/project-schema';
+import {dictionaries} from '@/lib/i18n';
 import AvatarStory from './avatar/AvatarStory';
-const Scenes=dynamic(()=>import('./Scenes'),{ssr:false,loading:()=> <div className="scene-loading" aria-hidden="true"/>});
-type Activity={source:'github'|'sample';updatedAt:string|null;days:Day[]};
-const stack=[['Frontend','HTML · CSS · JavaScript · TypeScript · React · Tailwind'],['Backend','Node.js · Express · PHP · REST APIs'],['Data','SQL · MySQL · SQLite · Prisma'],['FiveM','Lua · Qbox · QBCore · ESX · ox_lib · ox_target'],['Tools','Git · GitHub · Vite · Blender · CodeWalker'],['Automation','n8n · FFmpeg · AI integrations']];
-export default function Portfolio({locale,projects,activity}:{locale:Locale;projects:Project[];activity:Activity}){
-const d=dictionaries[locale],other=locale==='es'?'en':'es';const base=process.env.NEXT_PUBLIC_BASE_PATH||'';const [filter,setFilter]=useState<string>('all');const [selected,setSelected]=useState<Project|null>(null);const [day,setDay]=useState<number|null>(null);const [palette,setPalette]=useState(false);const [reduced,setReduced]=useState(true);const [webgl,setWebgl]=useState(false);const [mobile,setMobile]=useState(true);const [heroActive,setHeroActive]=useState(true);const [graphActive,setGraphActive]=useState(false);const [activityActive,setActivityActive]=useState(false);const [terminal,setTerminal]=useState('');const [output,setOutput]=useState('');const buttons=useRef<Record<string,HTMLButtonElement|null>>({});const panel=useRef<HTMLDialogElement>(null);const returnFocus=useRef<HTMLElement|null>(null);
-useEffect(()=>{const media=matchMedia('(prefers-reduced-motion: reduce)');const sync=()=>{setReduced(media.matches);setMobile(matchMedia('(max-width: 760px)').matches);try{const canvas=document.createElement('canvas');const gl=canvas.getContext('webgl2');setWebgl(!!gl&&navigator.hardwareConcurrency>=4&&!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData);gl?.getExtension('WEBGL_lose_context')?.loseContext();}catch{setWebgl(false)}};const raf=requestAnimationFrame(sync);media.addEventListener('change',sync);window.addEventListener('resize',sync);return()=>{cancelAnimationFrame(raf);media.removeEventListener('change',sync);window.removeEventListener('resize',sync)}},[]);
-useCinematicScroll(reduced);
-useEffect(()=>{if(!('IntersectionObserver' in window))return;const io=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.target.id==='home')setHeroActive(entry.isIntersecting);else if(entry.target.id==='ecosystem')setGraphActive(entry.isIntersecting);else if(entry.target.id==='activity')setActivityActive(entry.isIntersecting)}},{rootMargin:'100px'});for(const id of ['home','ecosystem','activity']){const el=document.getElementById(id);if(el)io.observe(el)}return()=>io.disconnect()},[]);
-useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setPalette(v=>!v)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
-useEffect(()=>{const el=panel.current;if(!el)return;if(selected&&!el.open){returnFocus.current=document.activeElement as HTMLElement;el.showModal()}else if(!selected&&el.open){el.close();returnFocus.current?.focus()}},[selected]);
-function navigate(id:string){setPalette(false);document.getElementById(id)?.scrollIntoView({behavior:reduced?'auto':'smooth'});}
-function toggleMotion(){setReduced(v=>matchMedia('(prefers-reduced-motion: reduce)').matches?true:!v);}
-function command(value:string){const cmd=value.trim().toLowerCase();setTerminal('');if(cmd==='whoami')setOutput(d.intro);else if(cmd==='projects'){navigate('projects');setOutput(d.projects)}else if(cmd==='stack'){navigate('stack');setOutput(d.stack)}else if(cmd==='contact'){navigate('contact');setOutput(d.contact)}else if(cmd==='lang es'||cmd==='lang en')location.href=base+'/'+cmd.slice(-2)+'/';else if(cmd==='open github')window.open('https://github.com/cannaarryy','_blank','noopener,noreferrer');else setOutput('whoami · projects · stack · contact · lang es|en · open github')}
-const activeCategories=categories.filter(c=>projects.some(p=>p.category===c));
-const gallery=useRef<HTMLDivElement>(null);
-const visible=projects.filter(p=>filter==='all'||p.category===filter);
-function projectKey(e:React.KeyboardEvent,p:Project){if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();const connected=projects.filter(q=>p.relations.includes(q.id)||q.relations.includes(p.id));const group=connected.length?connected:projects.filter(q=>q.category===p.category);const idx=group.findIndex(q=>q.id===p.id);const dir=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:1;const next=group[(idx+dir+group.length)%group.length];if(next)buttons.current[next.id]?.focus()}
-return <><a className="skip" href="#main">{d.focus}</a><header className="nav"><a href={base+'/'+locale+'/'} className="brand"><span className="signal"/> CANARY<span className="muted">/DEV</span></a><nav aria-label={d.commands}>{sectionIds.map((id,i)=><a key={id} href={'#'+id}>{d.nav[i]}</a>)}</nav><div className="nav-actions"><a href={base+'/'+other+'/'} lang={other} aria-label={d.lang}>{other.toUpperCase()}</a><button onClick={()=>setPalette(true)} aria-label={d.commands}>⌘ K</button><button onClick={toggleMotion} aria-pressed={reduced}>{reduced?'▶':'Ⅱ'}<span className="sr-only">{reduced?d.motionOn:d.motion}</span></button></div></header>
-<main id="main" data-reduced={reduced}><AvatarStory locale={locale} reduced={reduced} webgl={webgl} mobile={mobile} visible={heroActive} onFail={()=>setWebgl(false)}/>
-<section className="shell section" id="ecosystem"><div className="section-title"><p className="eyebrow">02 / PROJECT MAP</p><h2>{d.graph}</h2><p>{d.graphDesc}</p></div><div className="ecosystem"><div className="visual">{webgl&&graphActive&&!mobile?<Scenes kind="graph" days={activity.days} projects={projects} reduced={reduced} onDay={setDay} onProject={setSelected} onFail={()=>setWebgl(false)}/>:<div className="static-graph">{activeCategories.map(c=><div key={c}><b>{d.categories[c]}</b><span>{projects.filter(p=>p.category===c).length}</span></div>)}</div>}<p className="mono muted">{!webgl||mobile?d.noWebGL:d.graph}</p></div><div className="node-list">{activeCategories.map(c=><div key={c}><h3>{d.categories[c]}</h3><div className="node-buttons">{projects.filter(p=>p.category===c).map(p=><button key={p.id} ref={el=>{buttons.current[p.id]=el}} onKeyDown={e=>projectKey(e,p)} onClick={()=>setSelected(p)}>{p.name} <span>↗</span></button>)}</div></div>)}</div></div></section>
-<section className="shell section" id="projects"><div className="section-title"><p className="eyebrow">03 / SELECTED WORK</p><h2>{d.projects}</h2></div><div className="filters" aria-label={d.projects}>{['all',...activeCategories].map(c=><button key={c} aria-pressed={filter===c} onClick={()=>setFilter(c)}>{c==='all'?d.all:d.categories[c as keyof typeof d.categories]}</button>)}</div><div className="gallery-toolbar"><span className="mono muted">{locale==='es'?'DESLIZA PARA EXPLORAR':'SWIPE TO EXPLORE'}</span><div><button type="button" aria-label={locale==='es'?'Proyecto anterior':'Previous project'} onClick={()=>gallery.current?.scrollBy({left:-Math.max(300,gallery.current.clientWidth*.68),behavior:reduced?'auto':'smooth'})}>←</button><button type="button" aria-label={locale==='es'?'Siguiente proyecto':'Next project'} onClick={()=>gallery.current?.scrollBy({left:Math.max(300,gallery.current.clientWidth*.68),behavior:reduced?'auto':'smooth'})}>→</button></div></div><div ref={gallery} className="project-grid editorial-gallery" aria-live="polite">{visible.map((p,index)=><ProjectCard key={p.id} project={p} locale={locale} index={index} reduced={reduced} onOpen={()=>setSelected(p)}/>)} {!visible.length&&<p>{d.none}</p>}</div></section>
-<section id="stack" className="shell section"><div className="about-grid" data-reveal><div><p className="eyebrow">04 / {locale==='es'?'SOBRE MÍ':'ABOUT ME'}</p><h2>{locale==='es'?'Curiosidad por construir.':'Curiosity to build.'}</h2></div><p>{locale==='es'?'Soy Canary, estudiante de segundo curso de DAW. Me interesa cómo se conectan las interfaces, los datos y la lógica de una aplicación. Mi experiencia con FiveM me ha enseñado a crear herramientas y sistemas para comunidades; ahora sigo ampliando mi recorrido en desarrollo web y software.':'I am Canary, a second-year DAW student. I am interested in how interfaces, data and application logic fit together. FiveM has taught me to build tools and systems for communities; I am now expanding into web and software development.'}</p></div><div className="section-title" data-reveal><p className="eyebrow">04 / SYSTEM</p><h2>{d.stack}</h2></div><div className="stack-grid">{stack.map(([a,b])=><article key={a}><span className="mono accent">{a}</span><p>{b}</p></article>)}</div><form className="terminal" onSubmit={e=>{e.preventDefault();command(terminal)}}><label htmlFor="terminal">canary@portfolio ~ $</label><input id="terminal" value={terminal} onChange={e=>setTerminal(e.target.value)} placeholder="whoami" autoComplete="off"/><output aria-live="polite">{output}</output></form></section>
-<section id="activity" className="shell section"><div className="section-title" data-reveal><p className="eyebrow">05 / DATA</p><h2>{d.city}</h2></div><div className="visual"><div className="visual-header"><span>{d.city}</span><span className="mono">{activity.source==='github'?d.live:d.sample}</span></div>{webgl&&activityActive&&!mobile?<Scenes kind="city" days={activity.days} projects={projects} reduced={reduced} onDay={setDay} onProject={setSelected} onFail={()=>setWebgl(false)}/>:<div className="fallback-sky" aria-hidden="true">{activity.days.filter((_,i)=>i%5===0).map((v,i)=><i key={i} style={{height:Math.min(96,heightFor(v.count)*22)+'%'}}/>)}</div>}<div className="visual-footer"><label>{d.days} <select value={day??''} onChange={e=>setDay(e.target.value===''?null:Number(e.target.value))}><option value="">—</option>{activity.days.map((v,i)=><option value={i} key={v.date}>{activity.source==='github'?v.date:d.exampleDay+' '+(i+1)}</option>)}</select></label><span aria-live="polite">{day!==null?(activity.source==='github'?activity.days[day].date+' · '+activity.days[day].count+' '+d.contributions:d.exampleDay+' '+(day+1)):d.cityDesc}</span></div>{activity.updatedAt&&<small>{d.updated}: {new Date(activity.updatedAt).toISOString().slice(0,16).replace('T',' ')} UTC</small>}</div></section><section id="contact" className="shell section contact" data-reveal><p className="eyebrow">06 / CONNECT</p><h2>{d.contact}</h2><p>{d.contactDesc}</p><a className="primary" href="https://github.com/cannaarryy">GitHub ↗</a></section></main>
-<footer className="shell footer"><span>CANARY / 2026</span><a href="#home">{d.back} ↑</a></footer>
-<dialog ref={panel} onCancel={()=>setSelected(null)} onClose={()=>{setSelected(null);returnFocus.current?.focus()}} className="project-dialog" aria-label={selected?.name??d.projects}>{selected&&<><button className="close" onClick={()=>setSelected(null)}>{d.close} ×</button><p className="eyebrow">{d.categories[selected.category]} · {d.status[selected.status]}</p><h2>{selected.name}</h2><p>{selected.summary[locale]}</p>{selected.TODO_VERIFY&&<p>{d.verify}</p>}<div className="tags">{selected.stack.map(s=><span key={s}>{s}</span>)}</div>{selected.highlights[locale].map(h=><p key={h}>{h}</p>)}{selected.repo&&<a className="primary" href={selected.repo}>{d.code} ↗</a>}</>}</dialog>
-<Command.Dialog open={palette} onOpenChange={setPalette} label={d.commands}><Command.Input placeholder={d.search}/><Command.List><Command.Empty>{d.none}</Command.Empty>{sectionIds.map((id,i)=><Command.Item key={id} onSelect={()=>navigate(id)}>{d.nav[i]}</Command.Item>)}<Command.Item onSelect={()=>{location.href=base+'/'+other+'/'}}>{d.lang} / {other.toUpperCase()}</Command.Item><Command.Item onSelect={toggleMotion}>{reduced?d.motionOn:d.motion}</Command.Item><Command.Item onSelect={()=>{location.href='https://github.com/cannaarryy'}}>GitHub</Command.Item>{projects.map(p=><Command.Item key={p.id} onSelect={()=>{setPalette(false);setSelected(p)}}>{p.name}</Command.Item>)}</Command.List></Command.Dialog></>}
+import WorkGallery from './studio/WorkGallery';
+
+type Activity = {source: 'github' | 'sample'; updatedAt: string | null; days: {date: string; count: number}[]};
+const stack = [
+  ['Interface', 'React / TypeScript / HTML / CSS'],
+  ['Server', 'Node.js / Express / PHP / REST'],
+  ['Data', 'SQL / MySQL / SQLite / Prisma'],
+  ['FiveM', 'Lua / Qbox / QBCore / ESX / ox_lib'],
+  ['Workflow', 'Git / GitHub / Vite / n8n'],
+];
+export default function Portfolio({locale, projects}: {locale: Locale; projects: Project[]; activity: Activity}) {
+  const es = locale === 'es', d = dictionaries[locale];
+  const base = process.env.NEXT_PUBLIC_BASE_PATH || '', other = es ? 'en' : 'es';
+  const [reduced, setReduced] = useState(true);
+  const [systemReduced, setSystemReduced] = useState(false);
+  const [palette, setPalette] = useState(false);
+  const [selected, setSelected] = useState<Project | null>(null);
+  const panel = useRef<HTMLDialogElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const nav = [{id:'about', text:es?'Perfil':'About'}, {id:'projects', text:es?'Proyectos':'Work'}, {id:'contact', text:es?'Hablemos':'Connect'}];
+  useEffect(() => {
+    const media = matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {setSystemReduced(media.matches); setReduced(media.matches);};
+    const raf = requestAnimationFrame(sync);
+    media.addEventListener('change', sync);
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {e.preventDefault(); setPalette(v => !v);}
+    };
+    window.addEventListener('keydown', key);
+    return () => {cancelAnimationFrame(raf); media.removeEventListener('change', sync); window.removeEventListener('keydown', key);};
+  }, []);
+  useEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+    if (selected && !el.open) {returnFocus.current = document.activeElement as HTMLElement; el.showModal();}
+    else if (!selected && el.open) {el.close(); returnFocus.current?.focus({preventScroll:true});}
+  }, [selected]);
+  function navigate(id: string) {
+    setPalette(false);
+    document.getElementById(id)?.scrollIntoView({behavior:reduced?'instant':'smooth'});
+  }
+  return <>
+    <a className="skip" href="#projects">{es?'Saltar a los proyectos':'Skip to projects'}</a>
+    <header className="nav">
+      <a className="brand" href={base+'/'+locale+'/'} aria-label="Canary · Inicio"><span className="brand-mark" aria-hidden="true">✳</span> canary<span className="brand-dot">.</span></a>
+      <nav aria-label={es?'Navegación principal':'Main navigation'}>{nav.map(n=><a href={'#'+n.id} key={n.id}>{n.text}</a>)}</nav>
+      <div className="nav-actions">
+        <a href={base+'/'+other+'/'} lang={other} aria-label={d.lang}>{locale.toUpperCase()}<span className="muted"> / {other.toUpperCase()}</span></a>
+        <button className="command-toggle" onClick={()=>setPalette(true)} aria-label={d.commands}>⌘ K</button>
+        <button className="motion-toggle" onClick={()=>{if(!systemReduced) setReduced(v=>!v);}} aria-pressed={reduced} disabled={systemReduced} aria-label={systemReduced?(es?'Movimiento reducido por el sistema':'Motion reduced by system'):(reduced?d.motionOn:d.motion)}><span aria-hidden="true">{reduced?'▶':'Ⅱ'}</span><span>{es?'Animación':'Motion'}</span></button>
+      </div>
+    </header>
+    <main id="main" data-reduced={reduced}>
+      <AvatarStory locale={locale} reduced={reduced}/>
+      <WorkGallery projects={projects} locale={locale} reduced={reduced} onOpen={setSelected}/>
+      <section id="stack" className="stack-section shell">
+        <div className="section-kicker">{es?'LA CAJA DE HERRAMIENTAS':'THE TOOLBOX'}<span>CODE / CREATE / REPEAT</span></div>
+        <div className="stack-layout"><h2>{es?<>Conectar.<br/>Construir.<br/><em>Aprender.</em></>:<>Connect.<br/>Build.<br/><em>Learn.</em></>}</h2><div className="stack-list">{stack.map(([a,b])=><div key={a}><span>{a}</span><p>{b}</p></div>)}<p className="stack-note">{es?'Cada proyecto es una oportunidad para entender una pieza más del sistema.':'Every project is a chance to understand another part of the system.'}</p></div></div>
+      </section>
+      <section id="contact" className="contact-section shell">
+        <div className="section-kicker">{es?'EL SIGUIENTE PASO':'THE NEXT STEP'}<span>{es?'PRÁCTICAS / COLABORACIONES':'INTERNSHIPS / COLLABORATION'}</span></div>
+        <p>{es?'¿Una idea que merece existir?':'An idea worth bringing to life?'}</p>
+        <h2>{es?<>Hagamos<br/><em>que pase.</em></>:<>Let’s make<br/><em>it happen.</em></>}</h2>
+        <a className="contact-link" href="https://github.com/cannaarryy">{es?'Encuéntrame en GitHub':'Find me on GitHub'}<span aria-hidden="true">✳</span></a>
+        <footer><span>CANARY © 2026</span><span>{es?'HECHO CON CURIOSIDAD':'BUILT WITH CURIOSITY'}</span><a href="#home">{d.back}</a></footer>
+      </section>
+    </main>
+    <dialog ref={panel} className="project-dialog" aria-label={selected?.name} onCancel={()=>setSelected(null)} onClose={()=>{setSelected(null);returnFocus.current?.focus({preventScroll:true});}}>
+      {selected&&<><button className="dialog-close" onClick={()=>setSelected(null)}>{d.close} <span aria-hidden="true">×</span></button><p className="eyebrow">{d.categories[selected.category]} / {es?'REPOSITORIO PÚBLICO':'PUBLIC REPOSITORY'}</p><h2>{selected.name}</h2><p>{selected.summary[locale]}</p><div className="tags">{selected.stack.map(s=><span key={s}>{s}</span>)}</div>{selected.highlights[locale].map(h=><p key={h}>{h}</p>)}<a className="solid-button" href={selected.repo!}>{d.code} · GitHub</a></>}
+    </dialog>
+    <Command.Dialog open={palette} onOpenChange={setPalette} label={d.commands}><Command.Input placeholder={d.search}/><Command.List><Command.Empty>{d.none}</Command.Empty>{[...nav,{id:'stack',text:d.stack}].map(n=><Command.Item key={n.id} onSelect={()=>navigate(n.id)}>{n.text}</Command.Item>)}<Command.Item onSelect={()=>{location.href=base+'/'+other+'/'}}>{d.lang}</Command.Item>{projects.map(p=><Command.Item key={p.id} onSelect={()=>{setPalette(false);setSelected(p);}}>{p.name}</Command.Item>)}</Command.List></Command.Dialog>
+  </>;
+}

@@ -2,20 +2,55 @@
 import {useEffect,useRef,useState} from 'react';
 import dynamic from 'next/dynamic';
 import type {Locale} from '@/lib/project-schema';
-import {dictionaries} from '@/lib/i18n';
-const AvatarScene=dynamic(()=>import('./AvatarScene'),{ssr:false});
-const copy={
-es:{hello:'Hola, soy',role:'Desarrollo creativo',sub:'Software · Web · Experiencias digitales',scroll:'Desplázate para descubrir',about:'La curiosidad es mi motor.',aboutText:'Soy Canary, estudiante de segundo de Desarrollo de Aplicaciones Web. Construyo soluciones que combinan interfaz, lógica y sistemas. Trabajo con FiveM, aplicaciones full-stack y automatización.',work:'De la idea al código.',areas:['Aplicaciones web','FiveM y sistemas','Automatización'],details:['Diseño y desarrollo interfaces, servicios y bases de datos. React, TypeScript, Node.js y PHP.','Creo recursos y herramientas para comunidades de juego con Lua, Qbox y el ecosistema ox.','Conecto servicios y simplifico tareas mediante integraciones, APIs y n8n.'],project:'Ver mis proyectos',mode:'Desactivar movimiento'},
-en:{hello:'Hi, I’m',role:'Creative development',sub:'Software · Web · Digital experiences',scroll:'Scroll to discover',about:'Curiosity drives me.',aboutText:'I am Canary, a second-year Web Application Development student. I build solutions combining interfaces, logic and systems. I work with FiveM, full-stack apps and automation.',work:'From idea to code.',areas:['Web applications','FiveM and systems','Automation'],details:['I design and build interfaces, services and databases. React, TypeScript, Node.js and PHP.','I create resources and tools for game communities using Lua, Qbox and the ox ecosystem.','I connect services and simplify tasks with integrations, APIs and n8n.'],project:'View my projects',mode:'Disable motion'}
+const AvatarScene = dynamic(()=>import('./AvatarScene'),{ssr:false});
+const copy = {
+  es:{hello:'DESARROLLO WEB & SOFTWARE',title:'De la curiosidad,',italic:'al código.',intro:'Soy Canary. Construyo interfaces, herramientas y sistemas que conectan ideas con personas.',explore:'Explorar proyectos',scroll:'DESPLÁZATE PARA EXPLORAR',about:'La lógica importa.',aboutEm:'La experiencia, también.',aboutText:'Estudio segundo de Desarrollo de Aplicaciones Web. Me interesa lo que ocurre entre una buena idea y una herramienta que alguien disfruta usando.',aboutEnd:'Del ecosistema FiveM al desarrollo full-stack: aprendo construyendo, pruebo y vuelvo a iterar.',areas:['Aplicaciones web','Sistemas FiveM','Automatización'],details:['Interfaces claras, datos conectados y lógica de negocio. Del navegador al servidor con React, TypeScript, Node.js y SQL.','Recursos para comunidades: registro de eventos, herramientas y ajustes. Lua y el ecosistema Qbox, QBCore, ESX y ox_lib.','APIs, integraciones y flujos con n8n para conectar servicios y reducir tareas repetitivas.'],special:'Distintas piezas.',specialEm:'Un mismo sistema.',status:'Abierto a prácticas y colaboraciones',portrait:'Avatar original de Canary en un estudio 3D',fallback:'Vista estática del estudio',mode:'Explora cada especialidad'},
+  en:{hello:'WEB & SOFTWARE DEVELOPMENT',title:'From curiosity,',italic:'to code.',intro:'I’m Canary. I build interfaces, tools and systems that connect ideas with people.',explore:'Explore projects',scroll:'SCROLL TO EXPLORE',about:'Logic matters.',aboutEm:'So does the experience.',aboutText:'I’m a second-year Web Application Development student. I’m interested in the space between a good idea and a tool someone enjoys using.',aboutEnd:'From the FiveM ecosystem to full-stack development: I learn by building, testing and iterating.',areas:['Web applications','FiveM systems','Automation'],details:['Clear interfaces, connected data and business logic. Browser to server with React, TypeScript, Node.js and SQL.','Resources for communities: event logging, tools and presets. Lua and the Qbox, QBCore, ESX and ox_lib ecosystem.','APIs, integrations and n8n workflows to connect services and reduce repetitive tasks.'],special:'Different pieces.',specialEm:'One connected system.',status:'Open to internships and collaboration',portrait:'Original Canary avatar in a 3D studio',fallback:'Static studio view',mode:'Explore each specialty'}
 };
-export default function AvatarStory({locale,reduced,webgl,mobile,visible,onFail}:{locale:Locale;reduced:boolean;webgl:boolean;mobile:boolean;visible:boolean;onFail:()=>void}){
-const c=copy[locale],d=dictionaries[locale],base=process.env.NEXT_PUBLIC_BASE_PATH||'';const story=useRef<HTMLElement>(null),stage=useRef<HTMLDivElement>(null),motion=useRef({progress:0,x:0,y:0});const [mode,setMode]=useState(0);
-useEffect(()=>{if(reduced)return;let disposed=false,clean:(()=>void)|undefined;
-async function setup(){const [{gsap},{ScrollTrigger}]=await Promise.all([import('gsap'),import('gsap/ScrollTrigger')]);if(disposed||!story.current)return;gsap.registerPlugin(ScrollTrigger);const media=gsap.matchMedia();media.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)',()=>{const ctx=gsap.context(()=>{ScrollTrigger.create({trigger:story.current,start:'top top',end:'bottom bottom',scrub:true,onUpdate:self=>{motion.current.progress=self.progress;stage.current?.style.setProperty('--story-progress',String(self.progress));}});},story);return()=>ctx.revert()});clean=()=>media.revert();}
-setup().catch(()=>{});const move=(e:PointerEvent)=>{motion.current.x=(e.clientX/window.innerWidth)*2-1;motion.current.y=1-(e.clientY/window.innerHeight)*2};const leave=()=>{motion.current.x=0;motion.current.y=0};window.addEventListener('pointermove',move,{passive:true});document.addEventListener('pointerleave',leave);return()=>{disposed=true;clean?.();window.removeEventListener('pointermove',move);document.removeEventListener('pointerleave',leave);motion.current.progress=0;motion.current.x=0;motion.current.y=0;stage.current?.style.removeProperty('--story-progress')}},[reduced]);
-return <section className="avatar-story" id="home" ref={story} aria-label={locale==='es'?'Presentación interactiva':'Interactive introduction'}>
-<div className="avatar-stage" ref={stage} aria-hidden="true"><div className="avatar-glow"/><div className="avatar-orbit"/><div className="avatar-static" style={{backgroundImage:'url('+base+'/avatar/canary.svg)'}}/>{webgl&&visible&&!reduced&&<div className="avatar-canvas"><AvatarScene motion={motion} mobile={mobile} mode={mode} onFail={onFail}/></div>}<div className="avatar-vignette"/></div>
-<div className="avatar-chapters"><div className="avatar-chapter avatar-opening shell"><div className="avatar-opening-copy"><p className="eyebrow"><span className="signal"/> {d.open}</p><p className="avatar-hello">{c.hello}</p><h1>Canary<span>.</span></h1><p className="avatar-role">{c.role}</p><p className="avatar-sub">{c.sub}</p><p className="avatar-manifesto">{d.headline}</p><a className="avatar-cta" href="#projects">{c.project} <span>↗</span></a></div><div className="avatar-coordinate"><span>01 — CANARY</span><span>CREATIVE SYSTEMS / 2026</span><a href="#about">{c.scroll} ↓</a></div></div>
-<div className="avatar-chapter avatar-about shell" id="about"><div className="avatar-about-copy"><p className="eyebrow">01 / {locale==='es'?'IDENTIDAD':'IDENTITY'}</p><h2>{c.about}</h2><p>{c.aboutText}</p><a className="avatar-cta" href="#stack">{d.stack} ↗</a></div></div>
-<div className="avatar-chapter avatar-work shell"><div className="avatar-work-copy"><p className="eyebrow">02 / {locale==='es'?'ESPECIALIDADES':'SPECIALTIES'}</p><h2>{c.work}</h2><div className="avatar-areas" role="group" aria-label={locale==='es'?'Áreas de desarrollo':'Development areas'}>{c.areas.map((area,i)=><div className="avatar-area" key={area}><button type="button" aria-expanded={mode===i} aria-controls={'avatar-area-'+i} onClick={()=>setMode(i)}><span>0{i+1}</span>{area}<b>{mode===i?'−':'+'}</b></button><p id={'avatar-area-'+i} hidden={mode!==i}>{c.details[i]}</p></div>)}</div></div></div></div></section>
+export default function AvatarStory({locale,reduced}:{locale:Locale;reduced:boolean}) {
+  const c=copy[locale], base=process.env.NEXT_PUBLIC_BASE_PATH||'';
+  const story=useRef<HTMLElement>(null), motion=useRef({progress:0,x:0,y:0});
+  const [mode,setMode]=useState(0), [ready,setReady]=useState(false), [failed,setFailed]=useState(false), [active,setActive]=useState(true);
+  useEffect(()=>{
+    const el=story.current;
+    if(!el)return;
+    const observer=new IntersectionObserver(([entry])=>setActive(entry.isIntersecting),{rootMargin:'100px'});
+    observer.observe(el);
+    let raf=0;
+    const update=()=>{
+      raf=0;
+      const rect=el.getBoundingClientRect();
+      motion.current.progress=reduced?0:Math.max(0,Math.min(1,-rect.top/Math.max(1,el.offsetHeight-innerHeight)));
+    };
+    const schedule=()=>{if(!raf)raf=requestAnimationFrame(update);};
+    const pointer=(e:PointerEvent)=>{
+      if(reduced||e.pointerType!=='mouse')return;
+      motion.current.x=e.clientX/innerWidth*2-1;
+      motion.current.y=e.clientY/innerHeight*2-1;
+    };
+    const leave=()=>{motion.current.x=0;motion.current.y=0;};
+    update();
+    window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('resize',schedule);
+    window.addEventListener('pointermove',pointer,{passive:true});
+    document.addEventListener('pointerleave',leave);
+    return()=>{observer.disconnect();cancelAnimationFrame(raf);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);window.removeEventListener('pointermove',pointer);document.removeEventListener('pointerleave',leave);};
+  },[reduced]);
+  return <section ref={story} className="avatar-story" id="home" aria-label={locale==='es'?'Presentación interactiva':'Interactive introduction'}>
+    <div className="studio-stage" role="img" aria-label={c.portrait} data-ready={ready&&!failed}>
+      <div className="studio-halo"/>
+      <div className="studio-poster" style={{backgroundImage:'url('+base+'/avatar/studio.svg)'}}/>
+      {!failed&&<AvatarScene motion={motion} mode={mode} reduced={reduced} active={active} onReady={()=>setReady(true)} onFail={()=>setFailed(true)}/>}
+      <div className="studio-shade"/>
+    </div>
+    <div className="studio-chapters">
+      <div className="hero-chapter shell">
+        <div className="hero-copy"><p className="eyebrow">{c.hello}</p><h1><span>Canary</span><span className="sr-only"> · </span><span className="hero-statement">{c.title}<br/><em>{c.italic}</em></span></h1><p className="hero-intro">{c.intro}</p><a className="solid-button" href="#projects">{c.explore}<span aria-hidden="true">✳</span></a></div>
+        <div className="hero-caption"><span className="availability">{c.status}</span><span className="hero-scroll">{c.scroll}<i/></span><span>CANARY / DIGITAL STUDIO</span></div>
+        <div className="scene-note"><span className="live-dot"/>{failed?c.fallback:'INTERACTIVE PORTRAIT'}<span>© 2026</span></div>
+      </div>
+      <section id="about" className="about-chapter shell"><div className="chapter-copy"><p className="eyebrow">{locale==='es'?'MENTALIDAD DE CONSTRUCTOR':'A BUILDER’S MINDSET'}</p><h2>{c.about}<br/><em>{c.aboutEm}</em></h2><p>{c.aboutText}</p><p className="muted">{c.aboutEnd}</p><a className="text-link" href="#stack">{locale==='es'?'Dentro de mi stack':'Inside my stack'}</a></div></section>
+      <section id="specialties" className="specialties-chapter shell"><div className="chapter-copy"><p className="eyebrow">{locale==='es'?'LO QUE CONSTRUYO':'WHAT I BUILD'}</p><h2>{c.special}<br/><em>{c.specialEm}</em></h2><div className="specialties" role="group" aria-label={c.mode}>{c.areas.map((a,i)=><div className="specialty" key={a}><button onClick={()=>setMode(i)} aria-expanded={mode===i} aria-controls={'specialty-'+i}><span className="specialty-symbol" aria-hidden="true">{['⌘','⌁','✳'][i]}</span>{a}<span aria-hidden="true">{mode===i?'−':'+'}</span></button><p id={'specialty-'+i} hidden={mode!==i}>{c.details[i]}</p></div>)}</div></div></section>
+    </div>
+  </section>;
 }
