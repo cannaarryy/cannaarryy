@@ -11,6 +11,7 @@ import {createWorkstation} from './createWorkstation';
 type Motion={progress:number;x:number;y:number};
 type Props={motion:RefObject<Motion>;mode:number;reduced:boolean;active:boolean;onReady:()=>void;onFail:()=>void};
 const Y=new T.Vector3(0,1,0);
+const screenPalette=['#4d4a84','#275d76','#6b426d'].map(color=>new T.Color(color));
 function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
   const base=process.env.NEXT_PUBLIC_BASE_PATH||'';
   const gltf=useGLTF(base+'/avatar/snow-web.glb',base+'/draco/');
@@ -25,8 +26,8 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
         if(!Array.isArray(old)){
           const mat=old.clone();mat.envMapIntensity=.6;
           if(old.name==='Snow_Shirt'){mat.color.set('#171a21');mat.roughness=.78;}
-          if(old.name==='Snow_BodySkin'){mat.color.set('#222530');mat.roughness=.83;}
-          if(old.name==='Snow_Skin'){mat.color.setRGB(2.0,1.8,1.65);mat.roughness=.6;mat.metalness=0;}
+          if(old.name==='Snow_BodySkin'){mat.color.set('#dfc5b4');mat.roughness=.78;mat.emissive.set('#24150f');mat.emissiveIntensity=.08;}
+          if(old.name==='Snow_Skin'){mat.color.setRGB(1.18,1.1,1.02);mat.roughness=.7;mat.metalness=0;}
           if(old.name==='Snow_Lips'){mat.color.set('#714141');mat.roughness=.74;}
           if(old.name==='Snow_Eyes')mat.roughness=.17;
           o.material=mat;
@@ -45,19 +46,32 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
     gl.domElement.addEventListener('webglcontextlost',lost);
     return()=>gl.domElement.removeEventListener('webglcontextlost',lost);
   },[gl,onFail]);
-  useEffect(()=>{invalidate();},[size,reduced,mode,invalidate]);
+  useEffect(()=>{
+    gl.shadowMap.enabled=!mobile;
+    gl.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1:1.25));
+    invalidate();
+  },[size,reduced,mode,invalidate,gl,mobile]);
+  useEffect(()=>{
+    let pending=0;
+    const scroll=()=>{
+      if(pending)cancelAnimationFrame(pending);
+      pending=requestAnimationFrame(()=>{pending=requestAnimationFrame(invalidate);});
+    };
+    window.addEventListener('scroll',scroll,{passive:true});
+    return()=>{cancelAnimationFrame(pending);window.removeEventListener('scroll',scroll);};
+  },[invalidate]);
   useEffect(()=>()=>{workstation.dispose();character.scene.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))o.material.dispose();});},[workstation,character]);
   useFrame(({camera,clock},delta)=>{
     if(!group.current||!body.current)return;
-    const p=reduced||mobile?0:motion.current.progress;
-    const turn=T.MathUtils.smoothstep(p,.02,.30),work=T.MathUtils.smoothstep(p,.32,.49);
-    const k=reduced?1:1-Math.exp(-Math.min(delta,.05)*6),lerp=T.MathUtils.lerp;
-    group.current.position.x=lerp(group.current.position.x,mobile?0:-turn*1.55,k);
+    const p=reduced?0:motion.current.progress;
+    const turn=T.MathUtils.smoothstep(p,.02,.22),work=T.MathUtils.smoothstep(p,.32,.49);
+    const k=reduced||mobile?1:1-Math.exp(-Math.min(delta,.05)*6),lerp=T.MathUtils.lerp;
+    group.current.position.x=mobile?turn*.28:-turn*1.55;
     const idleTime=reduced?0:clock.elapsedTime;
     const idleTurn=Math.sin(idleTime*.24)*.045*(1-work);
-    group.current.rotation.y=lerp(group.current.rotation.y,-.06+turn*.12-work*1.17+idleTurn,k);
-    body.current.position.y=lerp(body.current.position.y,-work*.88,k);
-    body.current.position.z=lerp(body.current.position.z,work*.30,k);
+    group.current.rotation.y=-.06+turn*.12-work*1.17+idleTurn;
+    body.current.position.y=-work*.88+(!reduced?Math.sin(clock.elapsedTime*1.25)*.007:0);
+    body.current.position.z=work*.30;
     body.current.scale.setScalar(2.2);
     character.scene.updateMatrixWorld(true);
     const rootQ=character.scene.getWorldQuaternion(new T.Quaternion());
@@ -88,12 +102,20 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
     head.quaternion.copy(character.rest.Head).premultiply(character.rest.Neck.clone().invert());
     head.quaternion.multiply(new T.Quaternion().setFromEuler(new T.Euler(pose.current.pitch,pose.current.yaw,0)));
     head.scale.setScalar(1.13);
-    if(!reduced)body.current.position.y+=Math.sin(clock.elapsedTime*1.25)*.007;
-    workstation.desk.position.y=lerp(workstation.desk.position.y,-3.5+turn*3.5,k);
-    workstation.screenMaterial.emissive.set(['#4d4a84','#275d76','#6b426d'][mode]);
-    camera.position.x=lerp(camera.position.x,Math.sin(idleTime*.17)*.055*(1-work),k);
-    camera.position.set(camera.position.x,lerp(camera.position.y,mobile?3.62:3.58-turn*.65,k),lerp(camera.position.z,mobile?3.3:3.5+turn*6.2,k));
-    camera.lookAt(mobile?0:-turn*.10,mobile?3.60:3.55-turn*1.65,0);
+    workstation.desk.position.y=-3.5+turn*3.5;
+    workstation.screenDashboard.scale.setScalar(Math.max(.001,work));
+    workstation.screenRows.forEach((row,i)=>{
+      const fade=T.MathUtils.smoothstep(p,.31+i*.014,.53+i*.014);
+      row.scale.x=lerp(row.scale.x,1-fade,k);
+    });
+    workstation.screenMaterial.emissive.copy(screenPalette[mode]).lerp(screenPalette[(mode+1)%screenPalette.length],work*.72);
+    workstation.screenMaterial.emissiveIntensity=.62+work*.56;
+    const orbit=Math.sin(T.MathUtils.smoothstep(p,.08,.58)*Math.PI);
+    const cameraX=orbit*(mobile ? .24 : .92)+Math.sin(idleTime*.17)*.055*(1-work);
+    const cameraY=mobile?3.62-turn*.18:3.58-turn*.65;
+    const cameraZ=mobile?3.3-T.MathUtils.smoothstep(p,0,.18)*.25+T.MathUtils.smoothstep(p,.15,.55)*2.8:3.5-T.MathUtils.smoothstep(p,0,.18)*.7+T.MathUtils.smoothstep(p,.15,.55)*6.2;
+    camera.position.set(cameraX,cameraY,cameraZ);
+    camera.lookAt(mobile?-turn*.07:-turn*.10,mobile?3.60-turn*.18:3.55-turn*1.65,0);
     gl.domElement.dataset.headYaw=pose.current.yaw.toFixed(3);
     gl.domElement.dataset.cameraZ=camera.position.z.toFixed(3);
     gl.domElement.dataset.deskY=workstation.desk.position.y.toFixed(3);
@@ -102,10 +124,10 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
   });
   return <>
     <ambientLight intensity={.22}/>
-    <hemisphereLight args={['#b9c9ed','#040509',.55]}/>
-    <directionalLight position={[1.5,6,5]} intensity={2.5} color="#ffecdf" castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.001} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={7} shadow-camera-bottom={-3}/>
-    <directionalLight position={[-4,3.8,1]} intensity={1.7} color="#7f9bff"/>
-    <directionalLight position={[2,4.4,-3]} intensity={5.5} color="#b188ff"/>
+    <hemisphereLight args={['#d8dcf0','#040509',.68]}/>
+    <directionalLight position={[0,4.8,5.5]} intensity={3.2} color="#ffe7d7" castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.001} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={7} shadow-camera-bottom={-3}/>
+    <directionalLight position={[-4,3.8,1]} intensity={1.35} color="#8fa9ff"/>
+    <directionalLight position={[2,4.4,-3]} intensity={3.6} color="#b188ff"/>
     <group ref={group}><group ref={body} scale={2.2}><primitive object={character.scene} dispose={null}/></group><primitive object={workstation.desk} dispose={null}/></group>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.2,0]} receiveShadow><planeGeometry args={[200,200]}/><shadowMaterial transparent opacity={.35}/></mesh>
   </>;

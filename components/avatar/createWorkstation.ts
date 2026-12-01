@@ -12,8 +12,27 @@ export function createWorkstation(){
   box(surface,[.1,1.79,1.607],[1.44,.78,.038],.045);
   for(let i=0;i<18;i++)box(black,[-.39+i*.058,2.095,1.630],[.034,.015,.006],.003);
   const screenMaterial=new T.MeshStandardMaterial({color:'#111726',emissive:'#4d4a84',emissiveIntensity:.7,roughness:.5});materials.push(screenMaterial);
-  box(screenMaterial,[.1,1.8,1.506],[1.55,.88,.012],.02);
-  for(let i=0;i<7;i++)box(i%3===0?accent:metal,[.4-(i%3)*.12,2.05-i*.075,1.495],[.40+(i%3)*.1,.015,.005],.002);
+  box(screenMaterial,[.1,1.8,1.632],[1.55,.88,.008],.02);
+  const screenRows:T.Mesh[]=[];
+  for(let i=0;i<7;i++)screenRows.push(box(i%3===0?accent:metal,[.4-(i%3)*.12,2.05-i*.075,1.64],[.40+(i%3)*.1,.015,.005],.002));
+  const screenDashboard=new T.Group();screenDashboard.position.set(.1,1.8,1.64);desk.add(screenDashboard);
+  const dashboardBox=(m:T.Material,x:number,y:number,w:number,h:number)=>{
+    const item=box(m,[.1+x,1.8+y,1.646],[w,h,.006],.008);
+    screenDashboard.attach(item);
+    return item;
+  };
+  dashboardBox(black,-.52,0,.12,.58);
+  for(const x of [-.25,.12,.49]){
+    dashboardBox(surface,x,.20,.30,.22);
+    dashboardBox(accent,x-.075,.21,.08,.025);
+    dashboardBox(metal,x+.045,.21,.12,.018);
+    dashboardBox(metal,x,.13,.22,.012);
+    dashboardBox(metal,x,.08,.16,.012);
+  }
+  dashboardBox(surface,-.06,-.22,.72,.16);
+  dashboardBox(accent,-.30,-.22,.13,.02);
+  dashboardBox(metal,-.05,-.22,.28,.015);
+  screenDashboard.scale.setScalar(.001);
   box(metal,[.1,1.4,1.58],[.09,.48,.09],.02);box(black,[.1,1.2,1.55],[.55,.045,.30],.02);
   box(black,[0,1.21,.8],[1.2,.055,.34],.02);
   for(let i=0;i<40;i++)box(i===12?accent:metal,[-.43+(i%10)*.095,1.245,.69+Math.floor(i/10)*.072],[.068,.022,.048],.005);
@@ -23,5 +42,5 @@ export function createWorkstation(){
   const mugGeo=new T.CylinderGeometry(.11,.095,.24,32);geometries.push(mugGeo);const mug=new T.Mesh(mugGeo,white);mug.position.set(1.18,1.3,1.26);desk.add(mug);
   const handleGeo=new T.TorusGeometry(.075,.018,8,24);geometries.push(handleGeo);const handle=new T.Mesh(handleGeo,white);handle.position.set(1.3,1.3,1.26);handle.rotation.y=Math.PI/2;desk.add(handle);
   monitor.userData.original=true;desk.position.y=-3.5;
-  return {desk,screenMaterial,dispose:()=>{geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
+  return {desk,screenMaterial,screenRows,screenDashboard,dispose:()=>{geometries.forEach(g=>g.dispose());materials.forEach(m=>m.dispose());}};
 }

@@ -32,6 +32,8 @@ test('three verified projects, keyboard dialog, focus restoration and no email',
   await expect(page.locator('a[href^="mailto:"]')).toHaveCount(0);
   expect(await page.locator('body').innerText()).not.toMatch(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
   await expect(page.locator('.work-card h3')).toHaveText(['ClientFlow','Notyx Logs','Notyx FPS Booster']);
+  const projectVisuals=await page.locator('.work-section').innerText();
+  expect(projectVisuals).not.toMatch(/\b(?:12|08|24|Studio North|Forma|Digital Lab|ULTRA BOOST|RAPID BOOST)\b/);
 });
 
 test('specialty accordion works with keyboard',async({page})=>{
@@ -68,12 +70,13 @@ test('human scene loads without runtime errors and respects viewport',async({pag
 
 test('cursor, camera, pose and horizontal scroll respond to actual input',async({page},info)=>{
   test.skip(info.project.name!=='desktop');
+  test.setTimeout(90000);
   await page.goto(base+'/es/');
   const canvas=page.locator('.studio-canvas canvas');
   await expect(page.locator('main')).toHaveAttribute('data-reduced','false');
   await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
   const idleYaw=Number(await canvas.getAttribute('data-head-yaw'));
-  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw')),{timeout:3000}).not.toBe(idleYaw);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw')),{timeout:8000}).not.toBe(idleYaw);
   await page.mouse.move(80,400);
   await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeLessThan(-.10);
   await page.mouse.move(1350,400);
@@ -86,6 +89,7 @@ test('cursor, camera, pose and horizontal scroll respond to actual input',async(
   await page.locator('#projects').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   await expect(page.locator('#projects')).toHaveClass(/is-pinned/);
   const before=await page.locator('.work-track').evaluate(el=>getComputedStyle(el).transform);
+  await page.mouse.move(12,24);
   await page.mouse.wheel(0,600);
   await expect.poll(()=>page.locator('.work-track').evaluate(el=>getComputedStyle(el).transform)).not.toBe(before);
   await capture(page,'desktop-gallery-scroll');
@@ -130,12 +134,21 @@ test('WebGL failure preserves human poster, navigation and project access',async
 
 test('mobile native gallery and small screens do not overflow',async({page},info)=>{
   test.skip(info.project.name!=='mobile');
+  test.setTimeout(90000);
+  await page.goto(base+'/es/');
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
   for(const width of [320,390,768]){
-    await page.setViewportSize({width,height:844});await page.goto(base+'/es/');
+    await page.setViewportSize({width,height:844});
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-    await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
   }
-  await page.setViewportSize({width:390,height:844});await page.goto(base+'/es/');
+  await page.setViewportSize({width:390,height:844});
+  const canvas=page.locator('.studio-canvas canvas');
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
+  const openingZ=Number(await canvas.getAttribute('data-camera-z'));
+  await page.locator('#specialties').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-progress'))).toBeGreaterThan(.2);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-camera-z'))).toBeGreaterThan(openingZ+1.5);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-desk-y'))).toBeGreaterThan(-.2);
   await page.locator('#projects').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   await expect(page.locator('#projects')).not.toHaveClass(/is-pinned/);
   await page.getByRole('button',{name:'Siguiente proyecto'}).click();

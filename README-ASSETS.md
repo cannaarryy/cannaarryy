@@ -62,6 +62,16 @@ El `©` legal vive como texto en el README (seleccionable).
 - **No hacer:** filtros pesados, fuentes externas, `<script>`, links
   dentro del SVG (en GitHub se renderiza como imagen sin interacción).
 
+## Personaje 3D del portfolio
+
+`public/avatar/snow-web.glb` y `public/avatar/snow-poster.webp` usan una
+adaptación de Snow v3 de Blender Studio creada por Canary: capucha,
+lentes, capa, insignia y armadura propias. Se distribuyen bajo CC BY 4.0;
+la atribución, licencia y procedencia están en
+`public/licenses/snow-CC-BY.txt`. Los cambios de iluminación y animación
+del sitio se aplican en tiempo de ejecución y no incorporan recursos de
+la referencia Moncy.
+
 ## GIFs animados (nativos en GitHub, sin JS)
 
 Generados con `assets/make_gifs.py` (Pillow + Consolas del sistema).

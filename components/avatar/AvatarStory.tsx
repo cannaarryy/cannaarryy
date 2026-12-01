@@ -16,11 +16,20 @@ export default function AvatarStory({locale,reduced}:{locale:Locale;reduced:bool
     if(!el)return;
     const observer=new IntersectionObserver(([entry])=>setActive(entry.isIntersecting),{rootMargin:'100px'});
     observer.observe(el);
+    const revealObserver=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>entry.target.classList.toggle('is-in-view',entry.isIntersecting));
+    },{rootMargin:'0px 0px -14% 0px',threshold:.12});
+    const chapters=el.querySelectorAll('.about-chapter .chapter-copy, .specialties-chapter .chapter-copy');
+    if(!reduced&&typeof IntersectionObserver!=='undefined'){
+      el.dataset.motion='true';
+      chapters.forEach(chapter=>revealObserver.observe(chapter));
+    }
     let raf=0;
     const update=()=>{
       raf=0;
       const rect=el.getBoundingClientRect();
       motion.current.progress=reduced?0:Math.max(0,Math.min(1,-rect.top/Math.max(1,el.offsetHeight-innerHeight)));
+      el.style.setProperty('--story-progress',String(motion.current.progress));
     };
     const schedule=()=>{if(!raf)raf=requestAnimationFrame(update);};
     const pointer=(e:PointerEvent)=>{
@@ -34,7 +43,7 @@ export default function AvatarStory({locale,reduced}:{locale:Locale;reduced:bool
     window.addEventListener('resize',schedule);
     window.addEventListener('pointermove',pointer,{passive:true});
     document.addEventListener('pointerleave',leave);
-    return()=>{observer.disconnect();cancelAnimationFrame(raf);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);window.removeEventListener('pointermove',pointer);document.removeEventListener('pointerleave',leave);};
+    return()=>{observer.disconnect();revealObserver.disconnect();chapters.forEach(chapter=>chapter.classList.remove('is-in-view'));delete el.dataset.motion;cancelAnimationFrame(raf);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);window.removeEventListener('pointermove',pointer);document.removeEventListener('pointerleave',leave);};
   },[reduced]);
   return <section ref={story} className="avatar-story" id="home" aria-label={locale==='es'?'Presentación interactiva':'Interactive introduction'}>
     <div className="studio-stage" role="img" aria-label={c.portrait} data-ready={ready&&!failed}>
