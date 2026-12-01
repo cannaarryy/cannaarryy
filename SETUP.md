@@ -36,7 +36,7 @@ El último comando exige GITHUB_TOKEN o CONTRIBUTIONS_TOKEN en el entorno. En el
 
 ## Vercel
 
-Importar el repositorio en Vercel con raíz '.', preset Next.js y rama portfolio-v4 para preview. No hay despliegue creado todavía. Variables: GITHUB_TOKEN (opcional, solo servidor) y NEXT_PUBLIC_SITE_URL (URL pública real). Tras validar CI, cambiar rama de producción a main y añadir la URL verificada a ambos README y al Website del perfil. No se publica email ni formulario hasta elegir canal explícitamente.
+Importar el repositorio en Vercel con raíz '.', preset Next.js y rama portfolio-v4 para preview. No hay despliegue creado todavía. Variables: GITHUB_TOKEN (opcional, solo servidor) y NEXT_PUBLIC_SITE_URL (URL pública real). Tras validar CI, cambiar rama de producción a main y añadir la URL verificada a ambos README y al Website del perfil. No se publica email. El formulario es opcional: configura CONTACT_WEBHOOK_URL como URL HTTPS privada para activarlo, o usa solo GitHub. El destino debe aceptar JSON con name, reply, message. Para Discord utiliza un webhook/proxy que traduzca este JSON al formato Discord. El límite en memoria es básico por instancia; añade rate limiting persistente antes de producción.
 
 ## GitHub Actions
 
@@ -44,4 +44,4 @@ El workflow de perfil usa contents: write únicamente en su job de commit. Setti
 
 ## Decisiones
 
-Next.js App Router para SEO y rutas; React Three Fiber/drei para WebGL y controles; Three para instancias y GLSL; Tailwind para estilos y utilidades; cmdk para navegación por teclado; Zod para datos; Vitest/Playwright para pruebas. Se evita GSAP en esta fase: no hay cámara global guiada por scroll, solo controles y transición de grafo, reduciendo peso. CSS estático es fallback accesible. No se incluye contacto por correo, CV ni LinkedIn sin datos confirmados.
+Next.js App Router para SEO y rutas; React Three Fiber/drei para WebGL y controles; Three para instancias y GLSL; Tailwind para estilos y utilidades; cmdk para navegación por teclado; Zod para datos; Vitest/Playwright para pruebas. Se evita GSAP en esta fase: no hay cámara global guiada por scroll, solo controles y transición de grafo, reduciendo peso. CSS estático es fallback accesible. El formulario opcional usa un webhook privado, sin correo del autor. No se incluye CV ni LinkedIn sin datos confirmados.

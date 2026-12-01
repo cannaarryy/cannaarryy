@@ -11,7 +11,7 @@
 - [ ] Lighthouse móvil y bundle inicial: no medidos.
 - [ ] Configurar Vercel y URL, LinkedIn y CV si el autor quiere publicarlos.
 - [ ] Confirmar TODO_VERIFY del catálogo y relaciones.
-- [ ] Cámara por scroll unificada, captura real de proyectos, formulario si se autoriza.
+- [ ] Cámara por scroll unificada, captura real de proyectos, validar el formulario con un webhook configurado.
 - [ ] Fusionar rama tras CI y revisión.
 
 ## Repos fijados sugeridos

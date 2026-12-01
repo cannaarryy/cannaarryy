@@ -1,0 +1,1 @@
+import {z} from 'zod';export const contactSchema=z.object({name:z.string().trim().min(2).max(80),reply:z.string().trim().max(200).default(''),message:z.string().trim().min(10).max(2500),website:z.string().max(200).default('')}).strict();
