@@ -12,7 +12,7 @@ useEffect(()=>{if(!('IntersectionObserver' in window))return;const io=new Inters
 useEffect(()=>{const key=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setPalette(v=>!v)}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[]);
 useEffect(()=>{const el=panel.current;if(!el)return;if(selected&&!el.open){returnFocus.current=document.activeElement as HTMLElement;el.showModal()}else if(!selected&&el.open){el.close();returnFocus.current?.focus()}},[selected]);
 function navigate(id:string){setPalette(false);document.getElementById(id)?.scrollIntoView({behavior:reduced?'auto':'smooth'});}
-function toggleMotion(){setReduced(v=>!v);}
+function toggleMotion(){setReduced(v=>matchMedia('(prefers-reduced-motion: reduce)').matches?true:!v);}
 function command(value:string){const cmd=value.trim().toLowerCase();setTerminal('');if(cmd==='whoami')setOutput(d.intro);else if(cmd==='projects'){navigate('projects');setOutput(d.projects)}else if(cmd==='stack'){navigate('stack');setOutput(d.stack)}else if(cmd==='contact'){navigate('contact');setOutput(d.contact)}else if(cmd==='lang es'||cmd==='lang en')location.href=base+'/'+cmd.slice(-2)+'/';else if(cmd==='open github')window.open('https://github.com/cannaarryy','_blank','noopener,noreferrer');else setOutput('whoami · projects · stack · contact · lang es|en · open github')}
 const activeCategories=categories.filter(c=>projects.some(p=>p.category===c));
 const visible=projects.filter(p=>filter==='all'||p.category===filter);

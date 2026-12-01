@@ -5,12 +5,11 @@ import {Component,useEffect,useRef,type ReactNode} from 'react';
 import * as THREE from 'three';
 function Sculpture({reduced,mobile}:{reduced:boolean;mobile:boolean}){
  const group=useRef<THREE.Group>(null),core=useRef<THREE.Mesh>(null);
- const {camera}=useThree();
- useFrame(({pointer,clock},dt)=>{if(!group.current||!core.current)return;const t=clock.elapsedTime;const scroll=Math.min(1,Math.max(0,window.scrollY/Math.max(1,window.innerHeight)));const k=1-Math.exp(-dt*3);
+ useFrame(({pointer,clock,camera},dt)=>{if(!group.current||!core.current)return;const t=clock.elapsedTime;const scroll=Math.min(1,Math.max(0,window.scrollY/Math.max(1,window.innerHeight)));const k=1-Math.exp(-dt*3);
  group.current.rotation.x=THREE.MathUtils.lerp(group.current.rotation.x,reduced?-.1:-.1+pointer.y*.15+scroll*.12,k);
- group.current.rotation.y=THREE.MathUtils.lerp(group.current.rotation.y,reduced?.35:.35+pointer.x*.28+Math.sin(t*.2)*.10,k);
+ group.current.rotation.y=THREE.MathUtils.lerp(group.current.rotation.y,reduced ? .35 : .35+pointer.x*.28+Math.sin(t*.2)*.10,k);
  core.current.rotation.z=reduced?0:t*.045;
- camera.position.z=THREE.MathUtils.lerp(camera.position.z,reduced?7:7-scroll*.55,k);
+ camera.position.setZ(THREE.MathUtils.lerp(camera.position.z,reduced?7:7-scroll*.55,k));
  });
  return <><ambientLight intensity={.7}/><directionalLight position={[4,5,4]} color="#dbe9ff" intensity={3.1}/><pointLight position={[-3,1,1]} color="#86e4d3" intensity={25}/><pointLight position={[3,-3,-2]} color="#8497ff" intensity={16}/>
  <group ref={group} rotation={[-.1,.35,0]}>
