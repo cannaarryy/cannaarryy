@@ -16,9 +16,7 @@ I'm Canary, a second-year DAW student and independent developer. I build full-st
 
 > Open to internships, junior opportunities and collaborations.
 
-The 3D web application is in development; see instructions in [SETUP.md](SETUP.md).
-
-<!-- TODO_PORTFOLIO_URL: añadir CTA cuando exista URL de producción verificada. -->
+**[Explore my web portfolio →](https://cannaarryy.github.io/cannaarryy/en/)** · [Technical documentation](SETUP.md)
 
 ## Projects
 

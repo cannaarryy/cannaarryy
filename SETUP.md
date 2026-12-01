@@ -18,3 +18,9 @@ El workflow Generate portfolio assets consulta el calendario público de GitHub 
 
 ## Límites de GitHub Pages
 No ejecuta Node.js en el servidor. La web consume el JSON compilado, no expone secretos, y ofrece contacto a través de GitHub. El formulario con webhook requeriría hosting con backend independiente. Solo se muestran proyectos públicos verificados. Las versiones española e inglesa y las escenas WebGL funcionan en el navegador.
+
+## Edición cinemática
+
+La escena protagonista es un nudo toroidal metálico (geometría procedural Three.js) con aros orbitales. El movimiento al cursor y scroll es acotado. Parallax por tres capas SVG originales en public/cinema. GSAP ScrollTrigger solo se activa en escritorio con movimiento permitido; no se sustituye el scroll nativo. Las ilustraciones de las tarjetas son conceptuales, no capturas. Reemplázalas por capturas reales si las publicas. En pantallas pequeñas se reduce geometría y DPR y las escenas de datos usan alternativas estáticas. En movimiento reducido el hero utiliza SVG. No se publica email ni enlaces sociales sin confirmar.
+
+Para Vercel (alternativa, no necesaria): importar el repositorio, framework Next.js, sin NEXT_PUBLIC_BASE_PATH, configurar NEXT_PUBLIC_SITE_URL con el dominio real. Build npm run build, output out. La publicación activa continúa en GitHub Pages.

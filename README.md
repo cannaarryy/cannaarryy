@@ -16,9 +16,7 @@ Soy Canary, estudiante de segundo curso de DAW y desarrollador independiente. Co
 
 > Abierto a prácticas, oportunidades junior y colaboraciones.
 
-La aplicación web 3D está en desarrollo; consulta las instrucciones en [SETUP.md](SETUP.md).
-
-<!-- TODO_PORTFOLIO_URL: añadir CTA cuando exista URL de producción verificada. -->
+**[Explorar mi portfolio web →](https://cannaarryy.github.io/cannaarryy/)** · [Documentación técnica](SETUP.md)
 
 ## Proyectos
 

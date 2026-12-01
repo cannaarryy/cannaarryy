@@ -1,0 +1,5 @@
+import type {Locale} from '@/lib/project-schema';
+export default function Parallax({locale}:{locale:Locale}){const es=locale==='es',base=process.env.NEXT_PUBLIC_BASE_PATH||'';return <section className="cinema-transition" aria-label={es?'De la idea al producto':'From idea to product'} data-cinema>
+ <div className="cinema-layers" aria-hidden="true"><div className="cinema-layer far" data-depth=".35" style={{backgroundImage:'url('+base+'/cinema/far.svg)'}}/><div className="cinema-layer middle" data-depth=".65" style={{backgroundImage:'url('+base+'/cinema/middle.svg)'}}/><div className="cinema-layer near" data-depth="1" style={{backgroundImage:'url('+base+'/cinema/near.svg)'}}/></div>
+ <div className="cinema-shade"/><div className="shell cinema-caption" data-reveal><p className="eyebrow">01 — {es?'PERSPECTIVA':'PERSPECTIVE'}</p><h2>{es?'La tecnología, como medio.':'Technology, as a medium.'}</h2><p>{es?'Del concepto a la interfaz. De la interfaz a un sistema que funciona.':'From concept to interface. From interface to a system that works.'}</p><a href="#projects" className="cinema-link">{es?'Ver proyectos':'View projects'} <span>↘</span></a></div>
+ </section>}

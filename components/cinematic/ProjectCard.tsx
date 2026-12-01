@@ -1,0 +1,12 @@
+'use client';
+import type {Project,Locale} from '@/lib/project-schema';
+import {dictionaries} from '@/lib/i18n';
+import type {PointerEvent} from 'react';
+export default function ProjectCard({project:p,locale,index,reduced,onOpen}:{project:Project;locale:Locale;index:number;reduced:boolean;onOpen:()=>void}){
+const d=dictionaries[locale],es=locale==='es';
+function move(e:PointerEvent<HTMLElement>){if(reduced||e.pointerType!=='mouse')return;const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;e.currentTarget.style.setProperty('--tilt-x',(-y*7)+'deg');e.currentTarget.style.setProperty('--tilt-y',(x*7)+'deg');e.currentTarget.style.setProperty('--glow-x',((x+.5)*100)+'%');e.currentTarget.style.setProperty('--glow-y',((y+.5)*100)+'%')}
+function reset(e:PointerEvent<HTMLElement>){e.currentTarget.style.setProperty('--tilt-x','0deg');e.currentTarget.style.setProperty('--tilt-y','0deg')}
+return <article data-reveal className={'project cinematic-card '+(p.id==='clientflow'?'featured':'')} onPointerMove={move} onPointerLeave={reset}>
+ <div className={'project-art art-'+p.id} aria-hidden="true"><div className="art-grid"/><span className="art-index">0{index+1} / {p.category.toUpperCase()}</span><div className="art-object">{p.id==='clientflow'?<><div className="art-window"><i/><i/><i/><div className="art-sidebar"/><div className="art-content"><b/><b/><b/><div className="art-bars"><em/><em/><em/><em/><em/></div></div></div><div className="art-float">CF<span>↗</span></div></>:p.id==='notyx-logs'?<div className="art-logs">{['EVENT / 01','SERVER / 02','DISCORD / 03'].map((s,i)=><div key={s}><b>0{i+1}</b><span>{s}</span><i/></div>)}</div>:<div className="art-gauge"><div className="gauge-inner"><span>FPS</span><strong>↗</strong><small>PERFORMANCE</small></div></div>}</div><span className="art-note">{es?'Ilustración conceptual':'Concept illustration'}</span></div>
+ <div className="project-body"><div className="project-top"><span className="mono muted">{d.categories[p.category]}</span><span className="status">{d.status[p.status]}</span></div><h3><button className="title-button" onClick={onOpen}>{p.name} <span>↗</span></button></h3><p>{p.summary[locale]}</p><div className="tags">{p.stack.map(s=><span key={s}>{s}</span>)}</div>{p.repo&&<a className="cinema-link" href={p.repo}>{d.code} <span>↗</span></a>}</div>
+ </article>}
