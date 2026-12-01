@@ -22,3 +22,5 @@ body{overflow-x:hidden}.nav{background:#080c12e8;padding-block:16px}.nav nav a:h
 @media(max-width:480px){.journey-stage{position:relative;top:auto}.journey-visual{min-height:250px}.journey-step{min-height:0;padding:30px 0}.journey-step[data-current=false]{opacity:1}.journey-topline{font-size:9px;padding:10px}.journey-modes button{font-size:9px;padding:7px}}
 [data-reduced=true] .journey-stage{position:relative;top:auto}[data-reduced=true] .journey-step{min-height:0;padding:30px 0;opacity:1}[data-reduced=true] .model-object,[data-reduced=true] .journey-word,[data-reduced=true] .journey-orbit{transform:none;transition:none}[data-reduced=true] .journey-floor{display:none}[data-reduced=true] .journey-track{display:none}
 @media(prefers-reduced-motion:reduce){.journey-stage{position:relative;top:auto}.journey-step{min-height:0;padding:30px 0;opacity:1}.model-object,.journey-word,.journey-orbit{transform:none!important;transition:none!important}}
+
+@media(max-width:900px){.journey-stage{position:relative;top:auto}.journey-step{min-height:0;padding:30px 0}.journey-step[data-current=false]{opacity:1}.journey-track{display:none}}
