@@ -85,6 +85,16 @@ Starred projects are ideas or developments whose status needs review. Private li
 
 Public repository statistics generated locally by GitHub Actions. Contribution graphics activate when real data is available.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="generated/contributions-light.svg">
+  <img src="generated/contributions-dark.svg" width="100%" alt="GitHub contribution skyline">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="generated/snake-light.svg">
+  <img src="generated/snake-dark.svg" width="100%" alt="Animated GitHub contribution trail">
+</picture>
+
 ---
 
 <div align="center">

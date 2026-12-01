@@ -85,6 +85,16 @@ Los proyectos marcados con asterisco son ideas o desarrollos cuyo estado necesit
 
 Estadísticas de repositorios públicos generadas localmente por GitHub Actions. Las gráficas de contribuciones se activan al disponer de datos reales.
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="generated/contributions-light.svg">
+  <img src="generated/contributions-dark.svg" width="100%" alt="GitHub contribution skyline">
+</picture>
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="generated/snake-light.svg">
+  <img src="generated/snake-dark.svg" width="100%" alt="Animated GitHub contribution trail">
+</picture>
+
 ---
 
 <div align="center">

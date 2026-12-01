@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "assets": "node scripts/build-assets.mjs",
-    "validate": "tsx scripts/validate.ts"
+    "validate": "tsx scripts/validate.ts",
+    "prebuild": "tsx scripts/build-layout.ts"
   },
   "dependencies": {
     "next": "^16.4.0",
