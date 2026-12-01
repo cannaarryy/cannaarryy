@@ -11,7 +11,7 @@ test('ES default redirect and English language switch',async({page})=>{
   await expect(page.getByRole('heading',{level:1})).toContainText('Canary');
   await page.getByRole('link',{name:'Cambiar idioma'}).click();
   await expect(page.locator('html')).toHaveAttribute('lang','en');
-  await expect(page.getByRole('heading',{level:1})).toContainText('From curiosity');
+  await expect(page.getByRole('heading',{level:1})).toContainText('Creative developer');
   await expect(page.getByRole('link',{name:'Switch language'})).toHaveAttribute('href',base+'/es/');
 });
 

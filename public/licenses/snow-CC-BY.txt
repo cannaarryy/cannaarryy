@@ -1,0 +1,9 @@
+Snow Rig © Blender Foundation | studio.blender.org
+Snow v3 from Blender Studio: https://studio.blender.org/characters/snow/v3/
+Creative Commons Attribution 4.0 International:
+https://creativecommons.org/licenses/by/4.0/
+
+Canary adapted the base character for real-time rendering, simplified the
+skeleton, changed the mesh and materials, compressed the textures and added
+a custom cowl, lenses, cape, segmented armor and forearm guards. The GLB and
+its rendered portrait in public/avatar are distributed under CC BY 4.0.
