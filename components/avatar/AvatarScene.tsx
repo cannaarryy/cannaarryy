@@ -19,12 +19,20 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
     const scene=clone(gltf.scene);scene.updateMatrixWorld(true);
     const bones:Record<string,T.Bone>={},rest:Record<string,T.Quaternion>={};
     scene.traverse(o=>{
+      if(o.name==='Canary bat insignia'||o.name==='Canary chest badge')o.visible=false;
       if(o instanceof T.Bone){bones[o.name]=o;rest[o.name]=o.getWorldQuaternion(new T.Quaternion());}
       if(o instanceof T.Mesh){
         o.castShadow=true;o.receiveShadow=true;
         const old=o.material as T.MeshStandardMaterial;
         if(!Array.isArray(old)){
+          if(old.name==='Canary insignia graphite'||old.name==='Canary insignia brass')o.visible=false;
           const mat=old.clone();mat.envMapIntensity=.6;
+          if(old.name==='Cowl - graphite ceramic'){mat.color.set('#252c3b');mat.roughness=.4;mat.metalness=.34;}
+          if(old.name==='Cape - midnight twill'){mat.color.set('#0b1019');mat.roughness=.9;mat.metalness=.08;}
+          if(old.name==='Smoked silver lenses'){mat.color.set('#d6e0ef');mat.roughness=.18;mat.metalness=.2;mat.emissive.set('#192238');mat.emissiveIntensity=.08;}
+          if(old.name==='Armor - ballistic graphite'){mat.color.set('#30394a');mat.roughness=.36;mat.metalness=.52;}
+          if(old.name==='Canary insignia graphite'){mat.color.set('#141925');mat.roughness=.32;mat.metalness=.48;}
+          if(old.name==='Canary insignia brass'){mat.color.set('#9da6b6');mat.roughness=.36;mat.metalness=.66;}
           if(old.name==='Snow_Shirt'){mat.color.set('#171a21');mat.roughness=.78;}
           if(old.name==='Snow_BodySkin'){mat.color.set('#dfc5b4');mat.roughness=.78;mat.emissive.set('#24150f');mat.emissiveIntensity=.08;}
           if(old.name==='Snow_Skin'){mat.color.setRGB(1.18,1.1,1.02);mat.roughness=.7;mat.metalness=0;}
@@ -34,7 +42,21 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
         }
       }
     });
-    return {scene,bones,rest};
+    const crestShape=new T.Shape();
+    crestShape.moveTo(0,.03);
+    crestShape.lineTo(.018,.008);
+    crestShape.lineTo(.014,-.014);
+    crestShape.lineTo(0,-.03);
+    crestShape.lineTo(-.014,-.014);
+    crestShape.lineTo(-.018,.008);
+    crestShape.closePath();
+    const crestGeometry=new T.ShapeGeometry(crestShape);
+    const crestMaterial=new T.MeshStandardMaterial({color:'#d0d5e4',metalness:.46,roughness:.3,emissive:'#29235d',emissiveIntensity:.12,side:T.DoubleSide});
+    const crest=new T.Mesh(crestGeometry,crestMaterial);
+    crest.name='Canary night-beacon crest';
+    crest.position.set(0,1.338,.172);
+    scene.add(crest);
+    return {scene,bones,rest,crestGeometry,crestMaterial};
   },[gltf.scene]);
   const workstation=useMemo(()=>createWorkstation(),[]);
   const group=useRef<T.Group>(null),body=useRef<T.Group>(null),painted=useRef(false);
@@ -60,7 +82,7 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
     window.addEventListener('scroll',scroll,{passive:true});
     return()=>{cancelAnimationFrame(pending);window.removeEventListener('scroll',scroll);};
   },[invalidate]);
-  useEffect(()=>()=>{workstation.dispose();character.scene.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))o.material.dispose();});},[workstation,character]);
+  useEffect(()=>()=>{workstation.dispose();character.crestGeometry.dispose();character.scene.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))o.material.dispose();});},[workstation,character]);
   useFrame(({camera,clock},delta)=>{
     if(!group.current||!body.current)return;
     const p=reduced?0:motion.current.progress;
@@ -97,6 +119,7 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
     const idleYaw=Math.sin(idleTime*.42)*.09;
     const idlePitch=Math.sin(idleTime*.31+.8)*.03;
     const cursorYaw=lerp(.32,.20,work),cursorPitch=lerp(.16,.12,work);
+    character.crestMaterial.emissiveIntensity=.12+Math.sin(idleTime*1.1)*.025;
     pose.current.yaw=lerp(pose.current.yaw,reduced?-.035:motion.current.x*cursorYaw-work*.12+idleYaw,k);
     pose.current.pitch=lerp(pose.current.pitch,reduced?0:motion.current.y*cursorPitch+work*.10+idlePitch,k);
     const head=character.bones.Head;

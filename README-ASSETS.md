@@ -69,8 +69,10 @@ adaptación de Snow v3 de Blender Studio creada por Canary: capucha,
 lentes, capa, insignia y armadura propias. Se distribuyen bajo CC BY 4.0;
 la atribución, licencia y procedencia están en
 `public/licenses/snow-CC-BY.txt`. Los cambios de iluminación y animación
-del sitio se aplican en tiempo de ejecución y no incorporan recursos de
-la referencia Moncy.
+del sitio se aplican en tiempo de ejecución. El símbolo de pecho que se
+muestra es una insignia geométrica original; el traje y sus detalles no
+reproducen personajes ni recursos de terceros. No se incorporan recursos
+de la referencia Moncy.
 
 ## GIFs animados (nativos en GitHub, sin JS)
 
