@@ -65,9 +65,9 @@ Standalone resource with presets and graphics effect restoration.
 
 ## Ecosystem
 
-<img src="assets/oryx-ecosystem.svg" width="100%" alt="Projects grouped by category; asterisk means awaiting verification">
+<img src="assets/oryx-ecosystem.svg" width="100%" alt="Verified public projects grouped by category">
 
-Starred projects are ideas or developments whose status needs review. Private links and unverified technical relations are not published.
+Only projects with public repositories and verified documentation are featured. Unpublished developments are excluded.
 
 ## Tech stack
 

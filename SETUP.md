@@ -32,7 +32,7 @@ node scripts/build-ecosystem.mjs
 node scripts/build-stats.mjs
 node scripts/build-contributions.mjs
 ```
-El último comando exige GITHUB_TOKEN o CONTRIBUTIONS_TOKEN en el entorno. En el repositorio se conservan placeholders explícitos hasta tener contribuciones reales. No se inventan resultados. El perfil usa el JSON raíz, y las descripciones del README se actualizarán cuando se modifique el catálogo (revisar ambos idiomas). Para añadir proyecto, editar data/projects.json, validar y regenerar SVG. Declarar relaciones solo si confirmadas.
+El último comando exige GITHUB_TOKEN o CONTRIBUTIONS_TOKEN en el entorno. En el repositorio se conservan placeholders explícitos hasta tener contribuciones reales. No se inventan resultados. El perfil usa el JSON raíz, y las descripciones del README se actualizarán cuando se modifique el catálogo (revisar ambos idiomas). Para añadir proyecto, comprobar primero su repositorio público y documentación, editar data/projects.json, validar y regenerar SVG. Declarar relaciones solo si confirmadas.
 
 ## Vercel
 

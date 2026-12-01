@@ -65,9 +65,9 @@ Recurso standalone con presets y restauración de efectos gráficos.
 
 ## Ecosistema
 
-<img src="assets/oryx-ecosystem.svg" width="100%" alt="Proyectos agrupados por categoría; asterisco significa pendiente de confirmar">
+<img src="assets/oryx-ecosystem.svg" width="100%" alt="Proyectos públicos verificados agrupados por categoría">
 
-Los proyectos marcados con asterisco son ideas o desarrollos cuyo estado necesita revisión. No se publican enlaces privados ni relaciones técnicas sin confirmar.
+Solo se muestran proyectos con repositorio público y documentación comprobada. Los desarrollos no publicados quedan fuera del portfolio.
 
 ## Stack técnico
 
