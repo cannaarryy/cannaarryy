@@ -1,96 +1,96 @@
 <div align="center">
 
-<img src="assets/profile-v3.svg" width="100%" alt="cannaarryy — Web &amp; Software Developer">
+<img src="assets/profile-v3.svg" width="100%" alt="Canary — Web &amp; Software Developer">
 
-**Desarrollo productos web, APIs y herramientas que resuelven problemas reales.**
+**Español** · [English](README.en.md)
 
-**Español** &nbsp; / &nbsp; [English](README.en.md)
+[Proyectos](#proyectos) · [Ecosistema](#ecosistema) · [Actividad](#actividad)
 
-[Proyectos](#proyectos) &nbsp; · &nbsp; [Tecnologías](#tecnologías) &nbsp; · &nbsp; [Actividad](#actividad)
+<img src="assets/header.svg" width="100%" alt="Web / Software / Automation">
 
 </div>
 
 ## Sobre mí
 
-Soy estudiante de segundo curso de Desarrollo de Aplicaciones Web (DAW), con especial interés en el desarrollo full-stack, el backend y la creación de productos digitales. Me gusta convertir ideas en aplicaciones funcionales, desde la interfaz hasta la base de datos.
-
-Mi experiencia con FiveM me ha permitido trabajar con Lua, sistemas de juego, integraciones y herramientas de administración. Actualmente estoy ampliando ese recorrido hacia aplicaciones web, automatización y arquitectura de software.
+Soy Canary, estudiante de segundo curso de DAW y desarrollador independiente. Construyo aplicaciones full-stack, sistemas de automatización y herramientas para comunidades. Mi experiencia con FiveM me ha enseñado a desarrollar sistemas, integrar servicios y diseñar experiencias interactivas.
 
 > Abierto a prácticas, oportunidades junior y colaboraciones.
 
+La aplicación web 3D está en desarrollo; consulta las instrucciones en [SETUP.md](SETUP.md).
+
+<!-- TODO_PORTFOLIO_URL: añadir CTA cuando exista URL de producción verificada. -->
+
 ## Proyectos
 
-### 01 / ClientFlow
+<a href="https://github.com/cannaarryy/clientflow"><img src="assets/clientflow-card.svg" width="100%" alt="ClientFlow"></a>
 
-<a href="https://github.com/cannaarryy/clientflow"><img src="assets/clientflow-card.svg" width="100%" alt="ClientFlow — Client, project, task and delivery workspace"></a>
+<details open>
+<summary><b>ClientFlow</b> · web</summary>
 
-**CRM full-stack para profesionales independientes y pequeños equipos.**
+CRM para clientes, proyectos, tareas, portal privado y automatizaciones. Versión documentada v0.2.
 
-Un espacio de trabajo que conecta clientes, proyectos, tareas y entregas. Su versión documentada v0.2 incluye portal privado de clientes, solicitudes, comentarios, automatizaciones y notificaciones.
+**Stack:** `React` · `TypeScript` · `Express` · `Prisma` · `SQLite` · `Vitest`
 
-| Área | Implementación |
-| --- | --- |
-| Frontend | React · TypeScript · Tailwind CSS · Vite |
-| Backend | Node.js · Express · REST API · Zod |
-| Datos | Prisma · SQLite |
-| Autenticación | JWT · HTTP-only cookies · bcrypt |
-| Testing | Vitest |
+Arquitectura cliente/API con persistencia Prisma, autenticación por cookies HTTP-only y portal de cliente. La versión v0.2 está documentada en el repositorio.
 
-[**Explorar el código →**](https://github.com/cannaarryy/clientflow) · [Documentación técnica](https://github.com/cannaarryy/clientflow/blob/main/README.md)
+[Código y documentación](https://github.com/cannaarryy/clientflow)
 
-### 02 / Notyx FPS Booster
+</details>
 
-Herramienta standalone para FiveM con presets gráficos, filtros visuales y contador de FPS en tiempo real.
+<details>
+<summary><b>Notyx Logs</b> · fivem</summary>
 
-`Lua` · `FiveM` · `Performance`
+Registro de eventos de FiveM en Discord con categorías configurables.
 
-[Repositorio →](https://github.com/cannaarryy/notyx-fps-booster) · [Documentación](https://github.com/cannaarryy/notyx-fps-booster/blob/main/README.md)
+**Stack:** `Lua` · `ox_lib` · `Discord webhooks`
 
-### 03 / Notyx Logs
+Configuración por categorías y framework; envía eventos a Discord.
 
-Sistema de registro de eventos de servidor FiveM con integración de Discord, categorías configurables y compatibilidad con Qbox, QBCore y ESX.
+[Código y documentación](https://github.com/cannaarryy/Notyx-logs)
 
-`Lua` · `ox_lib` · `Discord webhooks`
+</details>
 
-[Repositorio →](https://github.com/cannaarryy/Notyx-logs) · [Documentación](https://github.com/cannaarryy/Notyx-logs/blob/main/README.md)
+<details>
+<summary><b>Notyx FPS Booster</b> · fivem</summary>
 
-## Tecnologías
+Presets gráficos y contador de FPS en tiempo real para FiveM.
 
-| Área | Herramientas y lenguajes |
-| --- | --- |
-| Frontend | HTML · CSS · JavaScript · TypeScript · React · Tailwind CSS |
+**Stack:** `Lua` · `FiveM`
+
+Recurso standalone con presets y restauración de efectos gráficos.
+
+[Código y documentación](https://github.com/cannaarryy/notyx-fps-booster)
+
+</details>
+
+## Ecosistema
+
+<img src="assets/oryx-ecosystem.svg" width="100%" alt="Proyectos agrupados por categoría; asterisco significa pendiente de confirmar">
+
+Los proyectos marcados con asterisco son ideas o desarrollos cuyo estado necesita revisión. No se publican enlaces privados ni relaciones técnicas sin confirmar.
+
+## Stack técnico
+
+| Área | Tecnologías |
+|---|---|
+| Frontend | HTML · CSS · JS · TS · React · Tailwind |
 | Backend | Node.js · Express · PHP · REST APIs |
-| Bases de datos | SQL · MySQL · SQLite · Prisma |
-| Lenguajes adicionales | Java · Lua |
-| Desarrollo y pruebas | Git · GitHub · VS Code · Vite · Vitest |
-| FiveM | Qbox · QBCore · ESX · ox_lib · ox_target · ox_inventory |
-
-<sub>Tecnologías utilizadas en proyectos o durante mi formación; no representan niveles de dominio certificados.</sub>
-
-## En qué estoy trabajando
-
-- Evolucionar ClientFlow y su arquitectura full-stack.
-- Profundizar en diseño de APIs, seguridad, bases de datos y pruebas.
-- Explorar automatización e integración de IA en aplicaciones útiles.
-- Completar DAW y adquirir experiencia profesional.
+| Data | SQL · MySQL · SQLite · Prisma |
+| FiveM | Lua · Qbox · QBCore · ESX · ox_lib · ox_target |
+| Tools | Git · GitHub · Vite · Blender · CodeWalker |
 
 ## Actividad
 
-<div align="center">
-<img src="generated/overview.svg" width="49%" alt="Resumen de repositorios públicos">
-<img src="generated/languages.svg" width="49%" alt="Lenguajes de repositorios públicos">
-</div>
+<div align="center"><img src="generated/overview.svg" width="49%" alt="GitHub stats"> <img src="generated/languages.svg" width="49%" alt="Top languages"></div>
 
-<sub>Estadísticas generadas automáticamente mediante GitHub Actions y datos de GitHub.</sub>
+Estadísticas de repositorios públicos generadas localmente por GitHub Actions. Las gráficas de contribuciones se activan al disponer de datos reales.
 
 ---
 
 <div align="center">
 
-**¿Construimos algo?**
+**Construyamos algo.**
 
-[Mi perfil](https://github.com/cannaarryy) &nbsp; · &nbsp; [Mis repositorios](https://github.com/cannaarryy?tab=repositories) &nbsp; · &nbsp; [Colaboraciones en proyectos](https://github.com/cannaarryy/clientflow/issues)
-
-<sub>cannaarryy / Aprendiendo y construyendo · 2026</sub>
+[GitHub](https://github.com/cannaarryy) · [Repositorios](https://github.com/cannaarryy?tab=repositories) · [ClientFlow](https://github.com/cannaarryy/clientflow)
 
 </div>

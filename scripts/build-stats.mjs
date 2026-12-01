@@ -1,0 +1,1 @@
+import {spawnSync} from 'node:child_process';const result=spawnSync(process.env.PYTHON||'python',['stats/generate.py'],{stdio:'inherit',env:{...process.env,GITHUB_USER:'cannaarryy',EXCLUDED_REPOS:'cannaarryy/cannaarryy'}});if(result.status!==0)process.exit(result.status||1);

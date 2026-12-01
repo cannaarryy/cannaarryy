@@ -1,87 +1,89 @@
 <div align="center">
 
-<img src="assets/profile-v3.svg" width="100%" alt="cannaarryy — Web &amp; Software Developer">
+<img src="assets/profile-v3.svg" width="100%" alt="Canary — Web &amp; Software Developer">
 
-**I build web products, APIs and tools that solve real problems.**
+[Español](README.md) · **English**
 
-[Español](README.md) &nbsp; / &nbsp; **English**
+[Projects](#projects) · [Ecosystem](#ecosystem) · [Activity](#activity)
 
-[Projects](#projects) &nbsp; · &nbsp; [Tech stack](#tech-stack) &nbsp; · &nbsp; [Activity](#activity)
+<img src="assets/header.svg" width="100%" alt="Web / Software / Automation">
 
 </div>
 
 ## About me
 
-I'm a second-year Web Application Development (DAW) student interested in full-stack development, backend engineering and digital products. I enjoy turning ideas into working applications, from the interface to the database.
-
-My experience with FiveM has allowed me to work with Lua, game systems, integrations and administration tools. I'm now expanding into web applications, automation and software architecture.
+I'm Canary, a second-year DAW student and independent developer. I build full-stack applications, automation systems and tools for communities. FiveM has helped me develop systems, integrate services and design interactive experiences.
 
 > Open to internships, junior opportunities and collaborations.
 
+The 3D web application is in development; see instructions in [SETUP.md](SETUP.md).
+
+<!-- TODO_PORTFOLIO_URL: añadir CTA cuando exista URL de producción verificada. -->
+
 ## Projects
 
-### 01 / ClientFlow
+<a href="https://github.com/cannaarryy/clientflow"><img src="assets/clientflow-card.svg" width="100%" alt="ClientFlow"></a>
 
-<a href="https://github.com/cannaarryy/clientflow"><img src="assets/clientflow-card.svg" width="100%" alt="ClientFlow — Client, project, task and delivery workspace"></a>
+<details open>
+<summary><b>ClientFlow</b> · web</summary>
 
-**Full-stack CRM for freelancers and small teams.**
+CRM for clients, projects, tasks, private portals and automation. Documented v0.2.
 
-A workspace connecting clients, projects, tasks and delivery. Its documented v0.2 includes a private client portal, requests, comments, automation and notifications.
+**Stack:** `React` · `TypeScript` · `Express` · `Prisma` · `SQLite` · `Vitest`
 
-| Area | Implementation |
-| --- | --- |
-| Frontend | React · TypeScript · Tailwind CSS · Vite |
-| Backend | Node.js · Express · REST API · Zod |
-| Data | Prisma · SQLite |
-| Authentication | JWT · HTTP-only cookies · bcrypt |
-| Testing | Vitest |
+Client/API architecture with Prisma persistence, HTTP-only cookie authentication and a client portal. Version v0.2 is documented in the repository.
 
-[**Explore the code →**](https://github.com/cannaarryy/clientflow) · [Technical documentation](https://github.com/cannaarryy/clientflow/blob/main/README.md)
+[Code and documentation](https://github.com/cannaarryy/clientflow)
 
-### 02 / Notyx FPS Booster
+</details>
 
-Standalone FiveM tool with graphics presets, visual filters and a real-time FPS counter.
+<details>
+<summary><b>Notyx Logs</b> · fivem</summary>
 
-`Lua` · `FiveM` · `Performance`
+FiveM event logging to Discord with configurable categories.
 
-[Repository →](https://github.com/cannaarryy/notyx-fps-booster) · [Documentation](https://github.com/cannaarryy/notyx-fps-booster/blob/main/README.md)
+**Stack:** `Lua` · `ox_lib` · `Discord webhooks`
 
-### 03 / Notyx Logs
+Category- and framework-based configuration; sends events to Discord.
 
-FiveM server event logging system with Discord integration, configurable categories and Qbox, QBCore and ESX compatibility.
+[Code and documentation](https://github.com/cannaarryy/Notyx-logs)
 
-`Lua` · `ox_lib` · `Discord webhooks`
+</details>
 
-[Repository →](https://github.com/cannaarryy/Notyx-logs) · [Documentation](https://github.com/cannaarryy/Notyx-logs/blob/main/README.md)
+<details>
+<summary><b>Notyx FPS Booster</b> · fivem</summary>
+
+Graphics presets and real-time FPS display for FiveM.
+
+**Stack:** `Lua` · `FiveM`
+
+Standalone resource with presets and graphics effect restoration.
+
+[Code and documentation](https://github.com/cannaarryy/notyx-fps-booster)
+
+</details>
+
+## Ecosystem
+
+<img src="assets/oryx-ecosystem.svg" width="100%" alt="Projects grouped by category; asterisk means awaiting verification">
+
+Starred projects are ideas or developments whose status needs review. Private links and unverified technical relations are not published.
 
 ## Tech stack
 
-| Area | Tools and languages |
-| --- | --- |
-| Frontend | HTML · CSS · JavaScript · TypeScript · React · Tailwind CSS |
+| Area | Technologies |
+|---|---|
+| Frontend | HTML · CSS · JS · TS · React · Tailwind |
 | Backend | Node.js · Express · PHP · REST APIs |
-| Databases | SQL · MySQL · SQLite · Prisma |
-| Additional languages | Java · Lua |
-| Development and testing | Git · GitHub · VS Code · Vite · Vitest |
-| FiveM | Qbox · QBCore · ESX · ox_lib · ox_target · ox_inventory |
-
-<sub>Technologies used in projects or coursework; no certified proficiency levels implied.</sub>
-
-## Current focus
-
-- Improve ClientFlow and its full-stack architecture.
-- Deepen my understanding of API design, security, databases and testing.
-- Explore automation and AI integrations in useful applications.
-- Complete DAW and gain professional experience.
+| Data | SQL · MySQL · SQLite · Prisma |
+| FiveM | Lua · Qbox · QBCore · ESX · ox_lib · ox_target |
+| Tools | Git · GitHub · Vite · Blender · CodeWalker |
 
 ## Activity
 
-<div align="center">
-<img src="generated/overview.svg" width="49%" alt="Public repository overview">
-<img src="generated/languages.svg" width="49%" alt="Public repository languages">
-</div>
+<div align="center"><img src="generated/overview.svg" width="49%" alt="GitHub stats"> <img src="generated/languages.svg" width="49%" alt="Top languages"></div>
 
-<sub>Statistics generated automatically using GitHub Actions and GitHub data.</sub>
+Public repository statistics generated locally by GitHub Actions. Contribution graphics activate when real data is available.
 
 ---
 
@@ -89,8 +91,6 @@ FiveM server event logging system with Discord integration, configurable categor
 
 **Let's build something.**
 
-[My profile](https://github.com/cannaarryy) &nbsp; · &nbsp; [My repositories](https://github.com/cannaarryy?tab=repositories) &nbsp; · &nbsp; [Project collaborations](https://github.com/cannaarryy/clientflow/issues)
-
-<sub>cannaarryy / Learning and building · 2026</sub>
+[GitHub](https://github.com/cannaarryy) · [Repositories](https://github.com/cannaarryy?tab=repositories) · [ClientFlow](https://github.com/cannaarryy/clientflow)
 
 </div>
