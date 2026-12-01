@@ -49,7 +49,7 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
   useFrame(({camera,clock},delta)=>{
     if(!group.current||!body.current)return;
     const p=reduced||mobile?0:motion.current.progress;
-    const turn=T.MathUtils.smoothstep(p,.04,.48),work=T.MathUtils.smoothstep(p,.48,.88);
+    const turn=T.MathUtils.smoothstep(p,.04,.48),work=T.MathUtils.smoothstep(p,.32,.49);
     const k=reduced?1:1-Math.exp(-Math.min(delta,.05)*6),lerp=T.MathUtils.lerp;
     group.current.position.x=lerp(group.current.position.x,mobile?0:-turn*1.55,k);
     group.current.rotation.y=lerp(group.current.rotation.y,-.06+turn*.12-work*1.17,k);
