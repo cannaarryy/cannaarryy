@@ -121,13 +121,3 @@ for s in [-1,1]:
  for x,ry,rz in [(.461,.054,.056),(.468,.057,.058),(.485,.057,.060),(.612,.042,.044),(.644,.041,.043),(.649,.038,.040)]:
   rows.append([(s*x,.012+ry*cos(t),1.334+rz*sin(t)) for t in angles[::4]])
  surface('Vambrace '+side,rows,plates,'Forearm'+side,True)
-# A muted brass oval makes the small, original bat silhouette legible at distance.
-badge=shellmat('Canary insignia brass',(.44,.33,.15),.62,.28)
-ink=shellmat('Canary insignia graphite',(.012,.014,.020),.64,.18)
-oval=[(.125*cos(2*pi*i/48),-.165,1.338+.036*sin(2*pi*i/48)) for i in range(48)]
-base=finish('Canary chest badge',oval,[tuple(range(48))],badge,'Chest',False)
-bm=bmesh.new();bm.from_mesh(base.data);bmesh.ops.triangulate(bm,faces=list(bm.faces));bm.to_mesh(base.data);bm.free()
-bat=[(0,.34),(-.08,.18),(-.15,.42),(-.22,.24),(-.49,.37),(-.38,.13),(-.50,-.02),(-.29,-.08),(-.22,-.28),(-.10,-.18),(-.04,-.35),(0,-.17),(.04,-.35),(.10,-.18),(.22,-.28),(.29,-.08),(.50,-.02),(.38,.13),(.49,.37),(.22,.24),(.15,.42),(.08,.18)]
-mark_points=[(x*.180,-.168,1.338+z*.070) for x,z in bat]
-mark=finish('Canary bat insignia',mark_points,[tuple(range(len(mark_points)))],ink,'Chest',False)
-bm=bmesh.new();bm.from_mesh(mark.data);bmesh.ops.triangulate(bm,faces=list(bm.faces));bm.to_mesh(mark.data);bm.free()

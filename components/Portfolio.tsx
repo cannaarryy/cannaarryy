@@ -18,6 +18,7 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
   const es = locale === 'es', d = dictionaries[locale];
   const base = process.env.NEXT_PUBLIC_BASE_PATH || '', other = es ? 'en' : 'es';
   const [reduced, setReduced] = useState(false);
+  const [motionPreferenceReady, setMotionPreferenceReady] = useState(false);
   const [palette, setPalette] = useState(false);
   const [selected, setSelected] = useState<Project | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
@@ -25,7 +26,7 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
   const nav = [{id:'about', text:es?'Perfil':'About'}, {id:'projects', text:es?'Proyectos':'Work'}, {id:'contact', text:es?'Hablemos':'Connect'}];
   useEffect(() => {
     const media = matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {setReduced(media.matches);};
+    const sync = () => {setReduced(media.matches); setMotionPreferenceReady(true);};
     const raf = requestAnimationFrame(sync);
     media.addEventListener('change', sync);
     const key = (e: KeyboardEvent) => {
@@ -55,7 +56,7 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
       </div>
     </header>
     <main id="main" data-reduced={reduced}>
-      <AvatarStory locale={locale} reduced={reduced}/>
+      <AvatarStory locale={locale} reduced={reduced} motionPreferenceReady={motionPreferenceReady}/>
       <WorkGallery projects={projects} locale={locale} reduced={reduced} onOpen={setSelected}/>
       <section id="stack" className="stack-section shell">
         <div className="section-kicker">{es?'LA CAJA DE HERRAMIENTAS':'THE TOOLBOX'}<span>CODE / CREATE / REPEAT</span></div>

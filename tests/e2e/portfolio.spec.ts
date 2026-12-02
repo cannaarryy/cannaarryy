@@ -55,13 +55,21 @@ test('command palette is usable entirely by keyboard',async({page})=>{
   await expect(page.locator('#stack')).toBeInViewport();
 });
 
-test('human scene loads without runtime errors and respects viewport',async({page},info)=>{
+test('portrait scene or reduced-motion fallback loads without errors and fits viewport',async({page},info)=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   const failed:string[]=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url());});
+  const requests:string[]=[];page.on('request',r=>requests.push(r.url()));
   await page.goto(base+'/es/');
-  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
-  await expect(page.locator('.studio-canvas canvas')).toBeVisible();
-  await expect(page.locator('.studio-canvas')).toHaveCSS('opacity','1');
+  if(await page.locator('main').getAttribute('data-reduced')==='true'){
+    await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','false');
+    await expect(page.locator('.studio-poster')).toBeVisible();
+    await expect(page.locator('.studio-canvas canvas')).toHaveCount(0);
+    expect(requests.some(url=>url.includes('snow-web.glb')||url.includes('draco_decoder'))).toBe(false);
+  }else{
+    await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
+    await expect(page.locator('.studio-canvas canvas')).toBeVisible();
+    await expect(page.locator('.studio-canvas')).toHaveCSS('opacity','1');
+  }
   await expect.poll(()=>page.evaluate(()=>({ok:document.documentElement.scrollWidth<=innerWidth+1,scrollWidth:document.documentElement.scrollWidth,width:innerWidth,offenders:[...document.querySelectorAll('body *')].map(el=>({tag:el.tagName,className:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)})).filter(el=>el.right>innerWidth+1).slice(0,8)}))).toMatchObject({ok:true});
   await expect(page.getByRole('heading',{level:1})).toBeInViewport();
   expect(errors).toEqual([]);expect(failed).toEqual([]);
@@ -105,18 +113,34 @@ test('cursor, camera, pose and horizontal scroll respond to actual input',async(
 
 test('system reduced motion keeps scene static and all work accessible',async({page},info)=>{
   test.skip(info.project.name!=='reduced');
+  const requests:string[]=[];
+  page.on('request',request=>requests.push(request.url()));
   await page.goto(base+'/es/');
   await expect(page.locator('main')).toHaveAttribute('data-reduced','true');
   await expect(page.locator('.motion-toggle')).toHaveCount(0);
   await expect(page.locator('#projects')).not.toHaveClass(/is-pinned/);
-  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
-  const canvas=page.locator('.studio-canvas canvas');
-  const before=await canvas.getAttribute('data-head-yaw');
-  await page.mouse.move(1400,100);await page.mouse.wheel(0,500);
-  expect(await canvas.getAttribute('data-head-yaw')).toBe(before);
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','false');
+  await expect(page.locator('.studio-poster')).toBeVisible();
+  await expect(page.locator('.studio-canvas canvas')).toHaveCount(0);
+  expect(requests.some(url=>url.includes('snow-web.glb')||url.includes('draco_decoder'))).toBe(false);
   await page.locator('#projects').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   for(const name of ['ClientFlow','Notyx Logs','Notyx FPS Booster'])await expect(page.getByRole('heading',{name,exact:true})).toBeInViewport();
   await capture(page,'reduced-gallery');
+});
+
+test('portrait rendering pauses in hidden tabs and resumes when visible',async({page},info)=>{
+  test.skip(info.project.name!=='desktop');
+  await page.goto(base+'/es/');
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
+  const canvas=page.locator('.studio-canvas canvas');
+  await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));});
+  await page.waitForTimeout(200);
+  const hiddenYaw=await canvas.getAttribute('data-head-yaw');
+  await page.waitForTimeout(250);
+  await expect(canvas).toHaveAttribute('data-head-yaw',hiddenYaw!);
+  await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'visible'});document.dispatchEvent(new Event('visibilitychange'));});
+  await page.mouse.move(80,400);
+  await expect.poll(()=>canvas.getAttribute('data-head-yaw'),{timeout:5000}).not.toBe(hiddenYaw);
 });
 
 test('WebGL failure preserves human poster, navigation and project access',async({page},info)=>{
