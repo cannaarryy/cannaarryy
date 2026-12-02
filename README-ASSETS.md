@@ -68,8 +68,9 @@ El `©` legal vive como texto en el README (seleccionable).
 adaptación de Snow v3 de Blender Studio creada por Canary: capucha,
 lentes, capa y armadura propias. Se distribuyen bajo CC BY 4.0; la
 atribución, licencia y procedencia están en
-`public/licenses/snow-CC-BY.txt`. La iluminación, animación y pequeña
-insignia geométrica vertical del pecho se aplican en tiempo de ejecución.
+`public/licenses/snow-CC-BY.txt`. La iluminación, animación, placas
+pectorales segmentadas con bisel y pequeña insignia geométrica vertical
+se aplican en tiempo de ejecución.
 La escena oculta las insignias antiguas del GLB; el traje visible no usa
 emblemas ni recursos de Batman o de la referencia Moncy.
 

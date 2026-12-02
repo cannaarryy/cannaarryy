@@ -18,6 +18,7 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
   const character=useMemo(()=>{
     const scene=clone(gltf.scene);scene.updateMatrixWorld(true);
     const bones:Record<string,T.Bone>={},rest:Record<string,T.Quaternion>={};
+    const detailGeometries:T.BufferGeometry[]=[];
     scene.traverse(o=>{
       if(o.name==='Canary bat insignia'||o.name==='Canary chest badge')o.visible=false;
       if(o instanceof T.Bone){bones[o.name]=o;rest[o.name]=o.getWorldQuaternion(new T.Quaternion());}
@@ -35,13 +36,51 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
           if(old.name==='Canary insignia brass'){mat.color.set('#9da6b6');mat.roughness=.36;mat.metalness=.66;}
           if(old.name==='Snow_Shirt'){mat.color.set('#171a21');mat.roughness=.78;}
           if(old.name==='Snow_BodySkin'){mat.color.set('#dfc5b4');mat.roughness=.78;mat.emissive.set('#24150f');mat.emissiveIntensity=.08;}
-          if(old.name==='Snow_Skin'){mat.color.setRGB(1.18,1.1,1.02);mat.roughness=.7;mat.metalness=0;}
+          if(old.name==='Snow_Skin'){mat.color.setRGB(1.38,1.26,1.16);mat.roughness=.72;mat.metalness=0;}
           if(old.name==='Snow_Lips'){mat.color.set('#714141');mat.roughness=.74;}
           if(old.name==='Snow_Eyes')mat.roughness=.17;
           o.material=mat;
         }
       }
     });
+    const plateMaterial=new T.MeshStandardMaterial({color:'#30394a',metalness:.52,roughness:.38,side:T.DoubleSide});
+    const inlayMaterial=new T.MeshStandardMaterial({color:'#596477',metalness:.58,roughness:.34,side:T.DoubleSide});
+    const grooveMaterial=new T.MeshStandardMaterial({color:'#202633',metalness:.42,roughness:.48,side:T.DoubleSide});
+    const addPlate=(side:-1|0|1,points:[number,number][],material:T.Material,depth=.009,centerY=1.37,centerZ=.158)=>{
+      const shape=new T.Shape();
+      points.forEach(([x,y],i)=>i===0?shape.moveTo(x,y):shape.lineTo(x,y));
+      shape.closePath();
+      const geometry=new T.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.0025,bevelThickness:.0025});
+      geometry.scale(side||1,1,1);
+      const positions=geometry.getAttribute('position');
+      for(let i=0;i<positions.count;i++){
+        const x=side*.035+positions.getX(i);
+        positions.setZ(i,positions.getZ(i)-.038*Math.pow(Math.abs(x)/.15,2));
+      }
+      positions.needsUpdate=true;
+      geometry.computeVertexNormals();
+      detailGeometries.push(geometry);
+      const mesh=new T.Mesh(geometry,material);
+      mesh.position.set(side*.035,centerY,centerZ);
+      mesh.castShadow=true;mesh.receiveShadow=true;
+      mesh.name='Canary segmented chest plate';
+      scene.add(mesh);
+    };
+    const plateOutline:[[number,number],[number,number],[number,number],[number,number],[number,number],[number,number],[number,number]]=[
+      [.008,.046],[.035,.051],[.064,.032],[.062,.004],[.045,-.026],[.02,-.033],[.009,-.008]
+    ];
+    const plateInlay:[[number,number],[number,number],[number,number],[number,number]]=[
+      [.013,.041],[.036,.044],[.051,.03],[.027,.032]
+    ];
+    const plateGrooves:[number,number][][]=[
+      [[.041,.014],[.056,.02],[.054,.015],[.04,.009]],
+      [[.037,.001],[.052,.007],[.05,.002],[.036,-.004]]
+    ];
+    for(const side of [-1,1] as const){
+      addPlate(side,plateOutline,plateMaterial,.012);
+      addPlate(side,plateInlay,inlayMaterial,.003);
+      plateGrooves.forEach(points=>addPlate(side,points,grooveMaterial,.002));
+    }
     const crestShape=new T.Shape();
     crestShape.moveTo(0,.03);
     crestShape.lineTo(.018,.008);
@@ -56,7 +95,7 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
     crest.name='Canary night-beacon crest';
     crest.position.set(0,1.338,.172);
     scene.add(crest);
-    return {scene,bones,rest,crestGeometry,crestMaterial};
+    return {scene,bones,rest,crestGeometry,crestMaterial,detailGeometries};
   },[gltf.scene]);
   const workstation=useMemo(()=>createWorkstation(),[]);
   const group=useRef<T.Group>(null),body=useRef<T.Group>(null),painted=useRef(false);
@@ -82,7 +121,7 @@ function Portrait({motion,mode,reduced,onReady,onFail}:Omit<Props,'active'>){
     window.addEventListener('scroll',scroll,{passive:true});
     return()=>{cancelAnimationFrame(pending);window.removeEventListener('scroll',scroll);};
   },[invalidate]);
-  useEffect(()=>()=>{workstation.dispose();character.crestGeometry.dispose();character.scene.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))o.material.dispose();});},[workstation,character]);
+  useEffect(()=>()=>{workstation.dispose();character.crestGeometry.dispose();character.detailGeometries.forEach(geometry=>geometry.dispose());character.scene.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))o.material.dispose();});},[workstation,character]);
   useFrame(({camera,clock},delta)=>{
     if(!group.current||!body.current)return;
     const p=reduced?0:motion.current.progress;
