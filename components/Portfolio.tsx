@@ -6,7 +6,6 @@ import {dictionaries} from '@/lib/i18n';
 import AvatarStory from './avatar/AvatarStory';
 import WorkGallery from './studio/WorkGallery';
 
-type Activity = {source: 'github' | 'sample'; updatedAt: string | null; days: {date: string; count: number}[]};
 const stack = [
   ['Interface', 'React / TypeScript / HTML / CSS'],
   ['Server', 'Node.js / Express / PHP / REST'],
@@ -14,26 +13,20 @@ const stack = [
   ['FiveM', 'Lua / Qbox / QBCore / ESX / ox_lib'],
   ['Workflow', 'Git / GitHub / Vite / n8n'],
 ];
-export default function Portfolio({locale, projects}: {locale: Locale; projects: Project[]; activity: Activity}) {
+export default function Portfolio({locale, projects}: {locale: Locale; projects: Project[]}) {
   const es = locale === 'es', d = dictionaries[locale];
   const base = process.env.NEXT_PUBLIC_BASE_PATH || '', other = es ? 'en' : 'es';
-  const [reduced, setReduced] = useState(false);
-  const [motionPreferenceReady, setMotionPreferenceReady] = useState(false);
   const [palette, setPalette] = useState(false);
   const [selected, setSelected] = useState<Project | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const nav = [{id:'about', text:es?'Perfil':'About'}, {id:'projects', text:es?'Proyectos':'Work'}, {id:'contact', text:es?'Hablemos':'Connect'}];
   useEffect(() => {
-    const media = matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {setReduced(media.matches); setMotionPreferenceReady(true);};
-    const raf = requestAnimationFrame(sync);
-    media.addEventListener('change', sync);
     const key = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {e.preventDefault(); setPalette(v => !v);}
     };
     window.addEventListener('keydown', key);
-    return () => {cancelAnimationFrame(raf); media.removeEventListener('change', sync); window.removeEventListener('keydown', key);};
+    return () => window.removeEventListener('keydown', key);
   }, []);
   useEffect(() => {
     const el = panel.current;
@@ -43,23 +36,23 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
   }, [selected]);
   function navigate(id: string) {
     setPalette(false);
-    document.getElementById(id)?.scrollIntoView({behavior:reduced?'instant':'smooth'});
+    document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
   }
   return <>
     <a className="skip" href="#projects">{es?'Saltar a los proyectos':'Skip to projects'}</a>
     <header className="nav">
-      <a className="brand" href={base+'/'+locale+'/'} aria-label="Canary · Inicio"><span className="brand-mark" aria-hidden="true">✳</span> canary<span className="brand-dot">.</span></a>
+      <a className="brand" href={base+'/'+locale+'/'} aria-label={es?'Canary · Inicio':'Canary · Home'}><span className="brand-mark" aria-hidden="true"/> canary<span className="brand-dot">.</span></a>
       <nav aria-label={es?'Navegación principal':'Main navigation'}>{nav.map(n=><a href={'#'+n.id} key={n.id}>{n.text}</a>)}</nav>
       <div className="nav-actions">
         <a href={base+'/'+other+'/'} lang={other} aria-label={d.lang}>{locale.toUpperCase()}<span className="muted"> / {other.toUpperCase()}</span></a>
         <button className="command-toggle" onClick={()=>setPalette(true)} aria-label={d.commands}>⌘ K</button>
       </div>
     </header>
-    <main id="main" data-reduced={reduced}>
-      <AvatarStory locale={locale} reduced={reduced} motionPreferenceReady={motionPreferenceReady}/>
-      <WorkGallery projects={projects} locale={locale} reduced={reduced} onOpen={setSelected}/>
+    <main id="main" data-reduced="false">
+      <AvatarStory locale={locale}/>
+      <WorkGallery projects={projects} locale={locale} onOpen={setSelected}/>
       <section id="stack" className="stack-section shell">
-        <div className="section-kicker">{es?'LA CAJA DE HERRAMIENTAS':'THE TOOLBOX'}<span>CODE / CREATE / REPEAT</span></div>
+        <div className="section-kicker">{es?'LA CAJA DE HERRAMIENTAS':'THE TOOLBOX'}</div>
         <div className="stack-layout"><h2>{es?<>Conectar.<br/>Construir.<br/><em>Aprender.</em></>:<>Connect.<br/>Build.<br/><em>Learn.</em></>}</h2><div className="stack-list">{stack.map(([a,b])=><div key={a}><span>{a}</span><p>{b}</p></div>)}<p className="stack-note">{es?'Cada proyecto es una oportunidad para entender una pieza más del sistema.':'Every project is a chance to understand another part of the system.'}</p></div></div>
       </section>
       <section id="contact" className="contact-section shell">
@@ -67,7 +60,7 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
         <p>{es?'¿Una idea que merece existir?':'An idea worth bringing to life?'}</p>
         <h2>{es?<>Hagamos<br/><em>que pase.</em></>:<>Let’s make<br/><em>it happen.</em></>}</h2>
         <a className="contact-link" href="https://github.com/cannaarryy">{es?'Encuéntrame en GitHub':'Find me on GitHub'}<span aria-hidden="true">✳</span></a>
-        <footer><span>CANARY © 2026</span><span>{es?'HECHO CON CURIOSIDAD':'BUILT WITH CURIOSITY'}</span><a href="#home">{d.back}</a></footer>
+        <footer><span>CANARY © 2026</span><a className="credit" href={base+'/licenses/snow-CC-BY.txt'}>{es?'Personaje y créditos':'Character credits'}</a><a href="#home">{d.back}</a></footer>
       </section>
     </main>
     <dialog ref={panel} className="project-dialog" aria-label={selected?.name} onCancel={()=>setSelected(null)} onClose={()=>{setSelected(null);returnFocus.current?.focus({preventScroll:true});}}>

@@ -1,50 +1,24 @@
-# Canary / Digital Studio
+# Recursos del estudio de Canary
 
-## Character and studio
+| Recurso servido | Procedencia y modificaciones |
+| --- | --- |
+| `public/avatar/snow-web.glb` | Adaptación para tiempo real de Snow v3 de Blender Foundation; conserva su base, rostro, rig y texturas. Incluye geometría, materiales y vestuario originales del portfolio. [Obra original](https://studio.blender.org/characters/snow/v3/) · [Atribución CC BY 4.0](../public/licenses/snow-CC-BY.txt) |
+| Capucha, lentes, insignia y placas | Geometría propia en `components/avatar/createHood.ts` y `AvatarScene.tsx`. La reflexión se genera en `createStudioReflection.ts`. |
+| `public/avatar/snow-poster.webp` | Retrato del encuadre inicial de la misma escena 3D y con la misma atribución. |
+| Mesa y equipo | Geometría local en `createWorkstation.ts`; `createScreen.ts` genera el editor ilustrativo que cambia al seleccionar una especialidad. |
+| Tarjetas de proyectos y dirección gráfica | Ilustraciones propias en `components/studio/ProjectVisual.tsx`; el halo y los fondos se dibujan en CSS. |
+| Tipografías y Draco | Manrope e Instrument Serif se sirven desde Fontsource. Draco se distribuye con Three.js. Sus licencias están en `public/licenses/`. |
 
-The base character is Snow v3 by Blender Foundation. The web adaptation
-uses a simplified armature, edited facial geometry and locally served textures.
-Canary's pointed cowl, pearl lenses, pleated cape, segmented chest armor,
-split feather insignia and forearm guards were modelled for this portfolio.
-The WebP fallback is a render of the same dressed character.
-See [Snow v3](https://studio.blender.org/characters/snow/v3/),
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and
-[the modification notice](../public/licenses/snow-CC-BY.txt).
+## Referencias
 
-To rebuild the GLB, extract Snow v3 with its maps, then open its blend file
-in background Blender with auto-execution disabled and run the local exporter.
-The exporter and costume geometry live in `scripts/avatar/`.
-The browser uses the Draco decoder bundled with Three.js, served from
-`public/draco/` under the [Apache licence](../public/licenses/draco-Apache-2.0.txt).
-The desk, keyboard, monitor, chair and cup are modelled in
-`components/avatar/createWorkstation.ts`.
+La web y el repositorio de Moncy Yohannan se consultaron como referencias de composición y recorrido. Su implementación y su avatar pertenecen al autor. [Web](https://www.moncy.dev/) · [Repositorio y condiciones](https://github.com/MoncyDev/Portfolio-Website) · [Vídeo compartido](https://www.youtube.com/watch?v=QtfpAclIqqk)
 
-Project artwork in components/studio/ProjectVisual.tsx is an original conceptual
-illustration, labelled in the interface. It is not a screenshot or a claim about
-project usage, performance or customer numbers.
+El portfolio no incluye el modelo ni los recursos de Sketchfab compartidos como referencia. El personaje parte de Snow v3 y utiliza capucha, armadura, capa y emblema creados para este proyecto. La atribución CC BY 4.0 cubre la base Snow y su adaptación; no concede derechos sobre personajes de terceros.
 
-## Fonts
-Manrope — Copyright 2019 The Manrope Project Authors.
-The portfolio serves Manrope locally under SIL Open Font License 1.1.
-The licence is in public/licenses/. Packages are pinned in package-lock.json.
+## Presentación
 
-## Reference boundary
-Visual and interaction research: https://www.moncy.dev/ and
-https://github.com/MoncyDev/Portfolio-Website, by Moncy Yohannan.
-The PPL v1.0 permits inspiration and study, and prohibits reproducing the
-complete website, design, experience and original assets.
-No Moncy code, models, textures or proprietary avatar are incorporated.
-No asset extraction or decryption was performed.
-The introductory segment of https://www.youtube.com/watch?v=QtfpAclIqqk was
-observed in the browser; it was not downloaded or treated as a reuse licence.
+El retrato 3D respira desde la carga y sigue el ratón en escritorio. El desplazamiento gira el cuerpo, cambia la pose y acerca la cámara al monitor. La animación se ejecuta también cuando `prefers-reduced-motion` indica `reduce`, según el requisito del portfolio. Se pausa fuera de pantalla y en pestañas ocultas. La densidad de renderizado se limita en móvil para reducir el coste.
 
-## Behaviour
-Desktop: pointer-driven head, scroll-driven camera and articulated typing pose;
-a stationary section maps vertical scroll to the work gallery's horizontal travel.
-Mobile: a compact portrait and native horizontal scrolling, with previous/next
-controls. Reduced motion: static 3D rendering and a normal grid; the OS preference
-is respected. When WebGL is unavailable the matching WebP portrait is shown.
-The scene stops continuous rendering when out of view. DPR is capped at 1.5.
+El retrato WebP cubre la carga inicial y el fallo de WebGL. En escritorio con espacio suficiente, la galería se vincula al desplazamiento vertical nativo; en pantallas compactas ofrece desplazamiento horizontal y botones.
 
-Only ClientFlow, Notyx Logs and Notyx FPS Booster are presented, verified public
-on 2026-12-01. No email address or private project is shown.
+El catálogo público contiene ClientFlow, Notyx Logs y Notyx FPS Booster. Los enlaces a sus repositorios son la fuente del contenido.

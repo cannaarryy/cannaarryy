@@ -1,4 +1,4 @@
-"""Model a pointed cowl, articulated breastplate and a pleated cape in rest space."""
+"""Model the pleated cape and forearm guards. The fitted cowl and lenses are built in Three.js."""
 from math import sin, cos, pi, exp
 
 def finish(name, verts, faces, mat, joint, smooth=True):
@@ -31,61 +31,9 @@ def shellmat(name,color,rough,metal):
  m.use_backface_culling=False
  return m
 
-graphite=shellmat('Cowl - graphite ceramic',(.018,.021,.029),.58,.18)
-trim=shellmat('Canary antique gold',(.42,.29,.12),.44,.46)
 cloth=shellmat('Cape - midnight twill',(.014,.017,.028),.74,.06)
 plates=shellmat('Armor - ballistic graphite',(.029,.035,.048),.52,.36)
-inset=shellmat('Visor gasket',(.005,.007,.012),.60,.05)
-visor=shellmat('Smoked silver lenses',(.19,.24,.31),.32,.24)
-optic=visor.node_tree.nodes.get('Principled BSDF')
-optic.inputs['Emission Color'].default_value=(.035,.045,.065,1)
-optic.inputs['Emission Strength'].default_value=.04
-
-# The changing lower edge exposes the jaw while covering the bridge and temples.
-def interp(t,points):
- for (a,x),(b,y) in zip(points,points[1:]):
-  if t<=b:return x+(y-x)*max(0,(t-a)/(b-a))
- return points[-1][1]
-
 angles=[-pi+2*pi*i/96 for i in range(96)]
-rows=[]
-for band in range(11):
- row=[]
- for t in angles:
-  a=abs(t)
-  lip=interp(a,[(0,1.582),(.20,1.586),(.32,1.587),(.69,1.559),(.88,1.515),(1.2,1.49),(1.8,1.492),(pi,1.498)])
-  z=[lip,lip+.007,lip+.38*(1.638-lip),1.635+.012*min(a,.9),1.659+.016*min(a,.9),1.694,1.729,1.756,1.775,1.785,1.787][band]
-  rx=[.101,.104,.125,.141,.145,.143,.132,.115,.084,.045,.001][band]
-  front=[.164,.164,.160,.154,.150,.147,.141,.125,.095,.051,.001][band]
-  back=[.132,.133,.137,.14,.142,.144,.139,.129,.100,.055,.001][band]
-  nose=exp(-(a/.34)**2)*[.060,.064,.048,.022,.005,0,0,0,0,0,0][band]
-  row.append((rx*sin(t),-.036-(front if cos(t)>0 else back)*cos(t)-nose,z))
- rows.append(row)
-surface('Sculpted cowl',rows,graphite,'Head',True)
-
-# Each eye has a recessed dark seal, a pearl lens and a separate overhanging brow.
-for s in [-1,1]:
- def front(x):return -.036-.159*math.sqrt(max(.05,1-(x/.147)**2))
- def patch(name,outline,mat,depth,bulge):
-  cx=sum(x for x,z in outline)/len(outline);cz=sum(z for x,z in outline)/len(outline)
-  loops=[]
-  for scale,relief in [(1,0),(.88,bulge*.72),(.015,bulge)]:
-   loop=[]
-   for x,z in outline:
-    u=cx+(x-cx)*scale;v=cz+(z-cz)*scale
-    loop.append((s*u,front(u)-depth-relief,v))
-   loops.append(loop)
-  surface(name+str(s),loops,mat,'Head',True)
- outline=[(.010,1.629),(.035,1.636),(.073,1.651),(.104,1.652),(.092,1.635),(.066,1.620),(.039,1.615),(.018,1.619)]
- patch('Socket',outline,inset,.006,.003)
- cx=.057;cz=1.633
- patch('Lens',[(cx+(x-cx)*.82,cz+(z-cz)*.62) for x,z in outline],visor,.011,.002)
- patch('Brow',[(.004,1.635),(.027,1.650),(.078,1.669),(.118,1.671),(.103,1.655),(.073,1.653),(.033,1.638),(.011,1.630)],graphite,.013,.007)
- # Swept ears share the contour and finish of the crown.
- ears=[]
- for z,cx,cy,rx,ry in [(1.698,.11,-.014,.030,.050),(1.725,.116,-.008,.033,.052),(1.752,.125,.003,.026,.041),(1.780,.134,.016,.018,.028),(1.813,.143,.034,.008,.012),(1.832,.147,.045,.0007,.001)]:
-  ears.append([(s*(cx+rx*cos(t)),cy+ry*sin(t),z) for t in angles[::6]])
- surface('Swept ear '+str(s),ears,graphite,'Head',True)
 
 # High neck guard and fluted shoulder mantle. The cape opens in front of the torso.
 rows=[]
@@ -105,16 +53,7 @@ for level,(rx,ry,z) in enumerate([(.095,.092,1.46),(.154,.143,1.422),(.238,.164,
  cape.append(row)
 surface('Pleated split mantle',cape,cloth,'Chest')
 
-def armor(name, outline, ridge, mat, joint):
- # Concentric bevel loops catch the grazing studio lights.
- cx,cy,cz=ridge
- rows=[]
- for scale,depth in [(1,.004),(.96,-.001),(.78,-.006),(.02,0)]:
-  rows.append([(cx+(x-cx)*scale,cy+(y-cy)*scale+depth,cz+(z-cz)*scale) for x,y,z in outline])
- surface(name,rows,mat,joint,True,False)
 for s in [-1,1]:
- def panel(name,pts,ridge,mat=plates):
-  armor(name+str(s),[(s*x,y,z) for x,y,z in pts],(s*ridge[0],ridge[1],ridge[2]),mat,'Chest')
  side='L' if s==1 else 'R'
  # Arm armor follows the forearm independently of the chest and cape.
  rows=[]

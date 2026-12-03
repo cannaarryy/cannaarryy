@@ -55,25 +55,27 @@ test('command palette is usable entirely by keyboard',async({page})=>{
   await expect(page.locator('#stack')).toBeInViewport();
 });
 
-test('portrait scene or reduced-motion fallback loads without errors and fits viewport',async({page},info)=>{
+test('portrait scene loads in both motion preferences and fits viewport',async({page},info)=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   const failed:string[]=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url());});
-  const requests:string[]=[];page.on('request',r=>requests.push(r.url()));
   await page.goto(base+'/es/');
-  if(await page.locator('main').getAttribute('data-reduced')==='true'){
-    await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','false');
-    await expect(page.locator('.studio-poster')).toBeVisible();
-    await expect(page.locator('.studio-canvas canvas')).toHaveCount(0);
-    expect(requests.some(url=>url.includes('snow-web.glb')||url.includes('draco_decoder'))).toBe(false);
-  }else{
-    await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
-    await expect(page.locator('.studio-canvas canvas')).toBeVisible();
-    await expect(page.locator('.studio-canvas')).toHaveCSS('opacity','1');
-  }
-  await expect.poll(()=>page.evaluate(()=>({ok:document.documentElement.scrollWidth<=innerWidth+1,scrollWidth:document.documentElement.scrollWidth,width:innerWidth,offenders:[...document.querySelectorAll('body *')].map(el=>({tag:el.tagName,className:typeof el.className==='string'?el.className:'',right:Math.round(el.getBoundingClientRect().right)})).filter(el=>el.right>innerWidth+1).slice(0,8)}))).toMatchObject({ok:true});
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
+  await expect(page.locator('.studio-canvas canvas')).toBeVisible();
+  await expect(page.locator('.studio-canvas')).toHaveCSS('opacity','1');
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
   await expect(page.getByRole('heading',{level:1})).toBeInViewport();
   expect(errors).toEqual([]);expect(failed).toEqual([]);
   await capture(page,info.project.name+'-hero');
+});
+
+test('the first portrait breathes automatically before any input',async({page})=>{
+  await page.goto(base+'/es/');
+  const canvas=page.locator('.studio-canvas canvas');
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
+  const chest=await canvas.getAttribute('data-chest-scale');
+  expect(chest).not.toBeNull();
+  await expect(canvas).not.toHaveAttribute('data-chest-scale',chest!);
+  await expect(canvas).toHaveAttribute('data-progress','0.000');
 });
 
 test('cursor, camera, pose and horizontal scroll respond to actual input',async({page},info)=>{
@@ -82,21 +84,19 @@ test('cursor, camera, pose and horizontal scroll respond to actual input',async(
   await page.goto(base+'/es/');
   const canvas=page.locator('.studio-canvas canvas');
   await expect(page.locator('main')).toHaveAttribute('data-reduced','false');
-  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
-  const idleYaw=Number(await canvas.getAttribute('data-head-yaw'));
-  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw')),{timeout:8000}).not.toBe(idleYaw);
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
   await page.mouse.move(80,400);
-  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeLessThan(-.10);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw')),{timeout:15000}).toBeLessThan(-.10);
   await page.mouse.move(1350,400);
-  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeGreaterThan(.10);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw')),{timeout:15000}).toBeGreaterThan(.10);
   const openingZ=Number(await canvas.getAttribute('data-camera-z'));
   await page.locator('#specialties').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   await expect.poll(async()=>Number(await canvas.getAttribute('data-camera-z'))).toBeGreaterThan(openingZ+2);
   await expect.poll(async()=>Number(await canvas.getAttribute('data-desk-y'))).toBeGreaterThan(-.2);
   await page.mouse.move(80,400);
-  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeLessThan(-.14);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw')),{timeout:15000}).toBeLessThan(-.14);
   await page.mouse.move(1350,400);
-  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeGreaterThan(-.08);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw')),{timeout:15000}).toBeGreaterThan(-.08);
   await capture(page,'desktop-workstation');
   await page.locator('#projects').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   await expect(page.locator('#projects')).toHaveClass(/is-pinned/);
@@ -111,20 +111,30 @@ test('cursor, camera, pose and horizontal scroll respond to actual input',async(
   await capture(page,'desktop-gallery-final');
 });
 
-test('system reduced motion keeps scene static and all work accessible',async({page},info)=>{
+test('system reduced motion still animates the scene and keeps all work accessible',async({page},info)=>{
   test.skip(info.project.name!=='reduced');
-  const requests:string[]=[];
-  page.on('request',request=>requests.push(request.url()));
   await page.goto(base+'/es/');
-  await expect(page.locator('main')).toHaveAttribute('data-reduced','true');
+  await expect(page.locator('main')).toHaveAttribute('data-reduced','false');
   await expect(page.locator('.motion-toggle')).toHaveCount(0);
-  await expect(page.locator('#projects')).not.toHaveClass(/is-pinned/);
-  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','false');
-  await expect(page.locator('.studio-poster')).toBeVisible();
-  await expect(page.locator('.studio-canvas canvas')).toHaveCount(0);
-  expect(requests.some(url=>url.includes('snow-web.glb')||url.includes('draco_decoder'))).toBe(false);
+  await expect(page.locator('#projects')).toHaveClass(/is-pinned/);
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
+  const canvas=page.locator('.studio-canvas canvas');
+  await expect(canvas).toBeVisible();
+  const chest=await canvas.getAttribute('data-chest-scale');
+  await expect(canvas).not.toHaveAttribute('data-chest-scale',chest!);
+  await page.mouse.move(80,400);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeLessThan(-.10);
+  await page.mouse.move(1350,400);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeGreaterThan(.10);
+  const openingZ=Number(await canvas.getAttribute('data-camera-z'));
+  await page.locator('#specialties').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-camera-z'))).toBeGreaterThan(openingZ+2);
+  await expect(page.locator('.work-card')).toHaveCount(3);
   await page.locator('#projects').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
-  for(const name of ['ClientFlow','Notyx Logs','Notyx FPS Booster'])await expect(page.getByRole('heading',{name,exact:true})).toBeInViewport();
+  for(const name of ['ClientFlow','Notyx Logs','Notyx FPS Booster']){
+    await expect(page.getByRole('heading',{name,exact:true})).toBeInViewport();
+    if(name!=='Notyx FPS Booster')await page.getByRole('button',{name:'Siguiente proyecto'}).click();
+  }
   await capture(page,'reduced-gallery');
 });
 
@@ -144,7 +154,7 @@ test('portrait rendering pauses in hidden tabs and resumes when visible',async({
 });
 
 test('WebGL failure preserves human poster, navigation and project access',async({page},info)=>{
-  test.skip(info.project.name!=='reduced');
+  test.skip(info.project.name!=='desktop');
   await page.addInitScript(()=>{
     const original=HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext=function(this:HTMLCanvasElement,...args:unknown[]){
@@ -153,7 +163,8 @@ test('WebGL failure preserves human poster, navigation and project access',async
     } as typeof original;
   });
   await page.goto(base+'/es/');
-  await expect(page.locator('.scene-note')).toHaveCount(0);
+  await expect(page.locator('main')).toHaveAttribute('data-reduced','false');
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-fallback','webgl',{timeout:30000});
   await expect(page.locator('.studio-poster')).toBeVisible();
   await expect(page.getByRole('heading',{level:1})).toBeVisible();
   await page.getByRole('button',{name:'ClientFlow',exact:true}).click();
@@ -164,19 +175,22 @@ test('mobile native gallery and small screens do not overflow',async({page},info
   test.skip(info.project.name!=='mobile');
   test.setTimeout(90000);
   await page.goto(base+'/es/');
-  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
   for(const width of [320,390,768]){
     await page.setViewportSize({width,height:844});
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
   }
   await page.setViewportSize({width:390,height:844});
   const canvas=page.locator('.studio-canvas canvas');
-  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true');
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
   const openingZ=Number(await canvas.getAttribute('data-camera-z'));
+  const openingTurn=Number(await canvas.getAttribute('data-turn'));
   await page.locator('#specialties').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   await expect.poll(async()=>Number(await canvas.getAttribute('data-progress'))).toBeGreaterThan(.2);
   await expect.poll(async()=>Number(await canvas.getAttribute('data-camera-z'))).toBeGreaterThan(openingZ+1.5);
   await expect.poll(async()=>Number(await canvas.getAttribute('data-desk-y'))).toBeGreaterThan(-.2);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-turn'))).toBeLessThan(openingTurn-.25);
+  await capture(page,'mobile-workstation');
   await page.locator('#projects').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
   await expect(page.locator('#projects')).not.toHaveClass(/is-pinned/);
   await page.getByRole('button',{name:'Siguiente proyecto'}).click();

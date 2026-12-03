@@ -1,63 +1,66 @@
 <div align="center">
 
-<img src="assets/profile-v3.svg" width="100%" alt="Canary — Web &amp; Software Developer">
+<img src="assets/hero-3d.en.svg" width="100%" alt="Canary — Web &amp; Software Developer">
 
 [Español](README.md) · **English**
 
-[Projects](#projects) · [Ecosystem](#ecosystem) · [Activity](#activity)
-
-<img src="assets/header.svg" width="100%" alt="Web / Software / Automation">
+[Projects](#projects) · [Ecosystem](#ecosystem) · [Stack](#tech-stack) · [Activity](#activity) · [Contact](#contact)
 
 </div>
 
+<img src="assets/divider.svg" width="100%" alt="">
+
 ## About me
 
-I'm Canary, a second-year DAW student and independent developer. I build full-stack applications, automation systems and tools for communities. FiveM has helped me develop systems, integrate services and design interactive experiences.
+I'm Canary, a second-year DAW (Web Application Development) student and independent developer. I build full-stack applications, automation systems and tools for communities.
 
-> Open to internships, junior opportunities and collaborations.
+Working with FiveM has taught me to design complete systems: database, server logic, external integrations (Discord, webhooks) and interfaces built around the people who use them.
 
-**[Explore my web portfolio →](https://cannaarryy.github.io/cannaarryy/en/)** · [Technical documentation](SETUP.md)
+- 🎓 Studying **DAW** (2nd year)
+- 🛠️ Right now: **ClientFlow**, a full-stack CRM built with React, TypeScript and Prisma
+- 🔎 Looking for: **internships, junior roles and collaborations**
+
+**[Visit my web portfolio →](https://cannaarryy.github.io/cannaarryy/)**
+
+<img src="assets/divider.svg" width="100%" alt="">
 
 ## Projects
 
-<a href="https://github.com/cannaarryy/clientflow"><img src="assets/clientflow-card.svg" width="100%" alt="ClientFlow"></a>
+<a href="https://github.com/cannaarryy/clientflow"><img src="assets/card-clientflow.en.svg" width="100%" alt="ClientFlow — full-stack CRM"></a>
 
-<details open>
-<summary><b>ClientFlow</b> · web</summary>
+<details>
+<summary><b>More about ClientFlow</b></summary>
 
-CRM for clients, projects, tasks, private portals and automation. Documented v0.2.
+- Client/API architecture with persistence through Prisma
+- Authentication with HTTP-only cookies
+- Client portal separated from the internal dashboard
+- Tested with Vitest · documented version **v0.2**
 
-**Stack:** `React` · `TypeScript` · `Express` · `Prisma` · `SQLite` · `Vitest`
-
-Client/API architecture with Prisma persistence, HTTP-only cookie authentication and a client portal. Version v0.2 is documented in the repository.
-
-[Code and documentation](https://github.com/cannaarryy/clientflow)
+[Code and documentation →](https://github.com/cannaarryy/clientflow)
 
 </details>
 
+<a href="https://github.com/cannaarryy/Notyx-logs"><img src="assets/card-notyx-logs.en.svg" width="100%" alt="Notyx Logs — FiveM logs in Discord"></a>
+
 <details>
-<summary><b>Notyx Logs</b> · fivem</summary>
+<summary><b>More about Notyx Logs</b></summary>
 
-FiveM event logging to Discord with configurable categories.
+- Logs FiveM events to Discord with configurable categories
+- Configuration per category and per framework
 
-**Stack:** `Lua` · `ox_lib` · `Discord webhooks`
-
-Category- and framework-based configuration; sends events to Discord.
-
-[Code and documentation](https://github.com/cannaarryy/Notyx-logs)
+[Code and documentation →](https://github.com/cannaarryy/Notyx-logs)
 
 </details>
 
+<a href="https://github.com/cannaarryy/notyx-fps-booster"><img src="assets/card-notyx-fps.en.svg" width="100%" alt="Notyx FPS Booster — graphics presets for FiveM"></a>
+
 <details>
-<summary><b>Notyx FPS Booster</b> · fivem</summary>
+<summary><b>More about Notyx FPS Booster</b></summary>
 
-Graphics presets and real-time FPS display for FiveM.
+- Standalone FiveM resource
+- Performance presets with restoration of the original graphics effects
 
-**Stack:** `Lua` · `FiveM`
-
-Standalone resource with presets and graphics effect restoration.
-
-[Code and documentation](https://github.com/cannaarryy/notyx-fps-booster)
+[Code and documentation →](https://github.com/cannaarryy/notyx-fps-booster)
 
 </details>
 
@@ -65,23 +68,17 @@ Standalone resource with presets and graphics effect restoration.
 
 <img src="assets/oryx-ecosystem.svg" width="100%" alt="Verified public projects grouped by category">
 
-Only projects with public repositories and verified documentation are featured. Unpublished developments are excluded.
+Only projects with a public repository and verified documentation are shown. Unpublished work is left out of the portfolio.
 
 ## Tech stack
 
-| Area | Technologies |
-|---|---|
-| Frontend | HTML · CSS · JS · TS · React · Tailwind |
-| Backend | Node.js · Express · PHP · REST APIs |
-| Data | SQL · MySQL · SQLite · Prisma |
-| FiveM | Lua · Qbox · QBCore · ESX · ox_lib · ox_target |
-| Tools | Git · GitHub · Vite · Blender · CodeWalker |
+<img src="assets/stack-3d.en.svg" width="100%" alt="Tech stack: Frontend, Backend, Data, FiveM and Tools">
 
 ## Activity
 
 <div align="center"><img src="generated/overview.svg" width="49%" alt="GitHub stats"> <img src="generated/languages.svg" width="49%" alt="Top languages"></div>
 
-Public repository statistics generated locally by GitHub Actions. The calendar is updated by GitHub Actions.
+<sub>Public repository stats and contribution calendar are generated automatically with GitHub Actions.</sub>
 
 <!-- CONTRIBUTIONS_START -->
 <picture>
@@ -97,12 +94,14 @@ Public repository statistics generated locally by GitHub Actions. The calendar i
 [Original GitHub calendar](https://github.com/cannaarryy#contribution-activity)
 <!-- CONTRIBUTIONS_END -->
 
----
+## Contact
 
 <div align="center">
 
-**Let's build something.**
+<img src="assets/footer-3d.en.svg" width="100%" alt="Let's build something">
 
-[GitHub](https://github.com/cannaarryy) · [Repositories](https://github.com/cannaarryy?tab=repositories) · [ClientFlow](https://github.com/cannaarryy/clientflow)
+[🌐 Portfolio](https://cannaarryy.github.io/cannaarryy/) · [📂 Repositories](https://github.com/cannaarryy?tab=repositories)
+
+<!-- Add your LinkedIn here whenever you want: · [💼 LinkedIn](https://www.linkedin.com/in/YOUR_USERNAME) -->
 
 </div>

@@ -64,15 +64,7 @@ El `©` legal vive como texto en el README (seleccionable).
 
 ## Personaje 3D del portfolio
 
-`public/avatar/snow-web.glb` y `public/avatar/snow-poster.webp` usan una
-adaptación de Snow v3 de Blender Studio creada por Canary: capucha,
-lentes, capa y armadura propias. Se distribuyen bajo CC BY 4.0; la
-atribución, licencia y procedencia están en
-`public/licenses/snow-CC-BY.txt`. La iluminación, animación, placas
-pectorales segmentadas con bisel y pequeña insignia geométrica vertical
-se aplican en tiempo de ejecución.
-La escena oculta las insignias antiguas del GLB; el traje visible no usa
-emblemas ni recursos de Batman o de la referencia Moncy.
+El personaje adapta Snow v3 de Blender Foundation. La capucha, las lentes, la capa, las placas y la insignia de Canary se han creado para Canary. El retrato WebP reproduce la escena inicial. La procedencia del modelo, los recursos del estudio y sus licencias se detallan en [Recursos del estudio](docs/studio-assets.md).
 
 ## GIFs animados (nativos en GitHub, sin JS)
 
