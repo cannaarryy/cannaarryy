@@ -9,3 +9,6 @@ an original cowl, lenses, cape, segmented armor and forearm guards. The GLB
 and its rendered portrait in public/avatar are distributed under CC BY 4.0.
 The attribution above covers the Snow artwork and its adaptations. No
 third-party character model or costume assets are included.
+
+The new matte cowl, forearm fins, fitted armor and scalloped mantle depict
+Batman (DC). Character rights are separate from the Snow asset licence.

@@ -64,7 +64,7 @@ El `©` legal vive como texto en el README (seleccionable).
 
 ## Personaje 3D del portfolio
 
-El personaje adapta Snow v3 de Blender Foundation. La capucha, las lentes, la capa, las placas y la insignia de Canary se han creado para Canary. El retrato WebP reproduce la escena inicial. La procedencia del modelo, los recursos del estudio y sus licencias se detallan en [Recursos del estudio](docs/studio-assets.md).
+El personaje adapta Snow v3 de Blender Foundation. El traje negro de esta interpretación de Batman combina una capucha de dos puntas, lentes claras, placas pectorales, brazales con aletas y una capa festoneada modelados para el portfolio. El retrato WebP reproduce la escena inicial. La procedencia del modelo, los recursos del estudio y sus licencias se detallan en [Recursos del estudio](docs/studio-assets.md).
 
 ## GIFs animados (nativos en GitHub, sin JS)
 

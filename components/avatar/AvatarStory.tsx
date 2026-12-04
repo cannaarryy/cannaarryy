@@ -4,17 +4,17 @@ import dynamic from 'next/dynamic';
 import type {Locale} from '@/lib/project-schema';
 const AvatarScene = dynamic(()=>import('./AvatarScene'),{ssr:false});
 const copy = {
-  es:{hello:'DESARROLLO WEB & SOFTWARE',title:'De la curiosidad,',italic:'al código.',intro:'Construyo interfaces, herramientas y sistemas que conectan ideas con personas.',explore:'Explorar proyectos',scroll:'DESPLÁZATE PARA EXPLORAR',about:'La lógica importa.',aboutEm:'La experiencia, también.',aboutText:'Estudio segundo de Desarrollo de Aplicaciones Web. Me interesa lo que ocurre entre una buena idea y una herramienta que alguien disfruta usando.',aboutEnd:'Del ecosistema FiveM al desarrollo full-stack: aprendo construyendo, pruebo y vuelvo a iterar.',areas:['Aplicaciones web','Sistemas FiveM','Automatización'],details:['Interfaces claras, datos conectados y lógica de negocio. Del navegador al servidor con React, TypeScript, Node.js y SQL.','Recursos para comunidades: registro de eventos, herramientas y ajustes. Lua y el ecosistema Qbox, QBCore, ESX y ox_lib.','APIs, integraciones y flujos con n8n para conectar servicios y reducir tareas repetitivas.'],special:'Distintas piezas.',specialEm:'Un mismo sistema.',status:'Abierto a prácticas y colaboraciones',portrait:'Personaje original con capucha puntiaguda, lentes claras y capa plisada en el estudio de Canary',fallback:'Vista estática del estudio',mode:'Explora cada especialidad'},
-  en:{hello:'WEB & SOFTWARE DEVELOPMENT',title:'From curiosity,',italic:'to code.',intro:'I build interfaces, tools and systems that connect ideas with people.',explore:'Explore projects',scroll:'SCROLL TO EXPLORE',about:'Logic matters.',aboutEm:'So does the experience.',aboutText:'I’m a second-year Web Application Development student. I’m interested in the space between a good idea and a tool someone enjoys using.',aboutEnd:'From the FiveM ecosystem to full-stack development: I learn by building, testing and iterating.',areas:['Web applications','FiveM systems','Automation'],details:['Clear interfaces, connected data and business logic. Browser to server with React, TypeScript, Node.js and SQL.','Resources for communities: event logging, tools and presets. Lua and the Qbox, QBCore, ESX and ox_lib ecosystem.','APIs, integrations and n8n workflows to connect services and reduce repetitive tasks.'],special:'Different pieces.',specialEm:'One connected system.',status:'Open to internships and collaboration',portrait:'Original character with a pointed cowl, pale lenses and a pleated cape in Canary’s studio',fallback:'Static studio view',mode:'Explore each specialty'}
+  es:{hello:'DESARROLLO WEB & SOFTWARE',title:'De la curiosidad,',italic:'al código.',intro:'Construyo interfaces, herramientas y sistemas que conectan ideas con personas.',explore:'Explorar proyectos',scroll:'DESPLÁZATE PARA EXPLORAR',about:'La lógica importa.',aboutEm:'La experiencia, también.',aboutText:'Estudio segundo de Desarrollo de Aplicaciones Web. Me interesa lo que ocurre entre una buena idea y una herramienta que alguien disfruta usando.',aboutEnd:'Del ecosistema FiveM al desarrollo full-stack: aprendo construyendo, pruebo y vuelvo a iterar.',areas:['Aplicaciones web','Sistemas FiveM','Automatización'],details:['Interfaces claras, datos conectados y lógica de negocio. Del navegador al servidor con React, TypeScript, Node.js y SQL.','Recursos para comunidades: registro de eventos, herramientas y ajustes. Lua y el ecosistema Qbox, QBCore, ESX y ox_lib.','APIs, integraciones y flujos con n8n para conectar servicios y reducir tareas repetitivas.'],special:'Distintas piezas.',specialEm:'Un mismo sistema.',status:'Abierto a prácticas y colaboraciones',portrait:'Interpretación de Batman con capucha negra de dos puntas, armadura mate y capa festoneada en el estudio de Canary',fallback:'Vista estática del estudio',mode:'Explora cada especialidad'},
+  en:{hello:'WEB & SOFTWARE DEVELOPMENT',title:'From curiosity,',italic:'to code.',intro:'I build interfaces, tools and systems that connect ideas with people.',explore:'Explore projects',scroll:'SCROLL TO EXPLORE',about:'Logic matters.',aboutEm:'So does the experience.',aboutText:'I’m a second-year Web Application Development student. I’m interested in the space between a good idea and a tool someone enjoys using.',aboutEnd:'From the FiveM ecosystem to full-stack development: I learn by building, testing and iterating.',areas:['Web applications','FiveM systems','Automation'],details:['Clear interfaces, connected data and business logic. Browser to server with React, TypeScript, Node.js and SQL.','Resources for communities: event logging, tools and presets. Lua and the Qbox, QBCore, ESX and ox_lib ecosystem.','APIs, integrations and n8n workflows to connect services and reduce repetitive tasks.'],special:'Different pieces.',specialEm:'One connected system.',status:'Open to internships and collaboration',portrait:'Batman in a black twin-point cowl, matte armor and a scalloped cape in Canary’s studio',fallback:'Static studio view',mode:'Explore each specialty'}
 };
-export default function AvatarStory({locale}:{locale:Locale}) {
+export default function AvatarStory({locale,reduced}:{locale:Locale;reduced:boolean}) {
   const c=copy[locale], base=process.env.NEXT_PUBLIC_BASE_PATH||'';
   const story=useRef<HTMLElement>(null), motion=useRef({progress:0,x:0,y:0});
   const storyInView=useRef(true);
   const [mode,setMode]=useState(0), [ready,setReady]=useState(false), [failed,setFailed]=useState(false), [active,setActive]=useState(true);
   useEffect(()=>{
     const el=story.current;
-    if(!el)return;
+    if(!el||reduced)return;
     const syncActive=()=>setActive(storyInView.current&&document.visibilityState==='visible');
     const observer=new IntersectionObserver(([entry])=>{storyInView.current=entry.isIntersecting;syncActive();},{rootMargin:'100px'});
     observer.observe(el);
@@ -47,12 +47,12 @@ export default function AvatarStory({locale}:{locale:Locale}) {
     window.addEventListener('pointermove',pointer,{passive:true});
     document.addEventListener('pointerleave',leave);
     return()=>{observer.disconnect();revealObserver.disconnect();document.removeEventListener('visibilitychange',syncActive);chapters.forEach(chapter=>chapter.classList.remove('is-in-view'));delete el.dataset.motion;cancelAnimationFrame(raf);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);window.removeEventListener('pointermove',pointer);document.removeEventListener('pointerleave',leave);};
-  },[]);
+  },[reduced]);
   return <section ref={story} className="avatar-story" id="home" aria-label={locale==='es'?'Presentación interactiva':'Interactive introduction'}>
-    <div className="studio-stage" role="img" aria-label={c.portrait} data-ready={ready&&!failed} data-fallback={failed?'webgl':undefined}>
+    <div className="studio-stage" role="img" aria-label={c.portrait} data-ready={!reduced&&ready&&!failed} data-fallback={failed?'webgl':undefined}>
       <div className="studio-halo"/>
       <div className="studio-poster" style={{backgroundImage:'url('+base+'/avatar/snow-poster.webp)'}}/>
-      {!failed&&<AvatarScene motion={motion} mode={mode} active={active} onReady={()=>setReady(true)} onFail={()=>setFailed(true)}/>}
+      {!reduced&&!failed&&<AvatarScene motion={motion} mode={mode} active={active} onReady={()=>setReady(true)} onFail={()=>setFailed(true)}/>}
       <div className="studio-shade"/>
     </div>
     <div className="studio-chapters">

@@ -177,3 +177,11 @@ html { scroll-padding-top: 0; }
   [data-reduced=true] .hero-chapter { min-height: max(700px, 100svh); }
   [data-reduced=true] .chapter-copy { padding-inline: 24px; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html, *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  .work-track { display: grid; width: 100%; gap: 32px; grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr)); }
+  .work-card { width: 100%; }
+  .work-controls, .work-progress { display: none; }
+  .about-chapter, .specialties-chapter { min-height: 0; padding-block: 70px; background: var(--bg); }
+}

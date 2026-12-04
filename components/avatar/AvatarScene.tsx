@@ -30,8 +30,11 @@ function Portrait({motion,mode,onReady,onFail}:Omit<Props,'active'>){
           const positions=cloth.getAttribute('position');
           for(let i=0;i<positions.count;i++){
             const x=positions.getX(i), y=positions.getY(i);
+            const hem=1-T.MathUtils.smoothstep(y,.62,.87);
+            const sweep=Math.atan2(x,-positions.getZ(i));
+            const scallop=.095*hem*Math.pow(Math.abs(Math.cos(sweep*7)),.72);
             const shoulder=T.MathUtils.smoothstep(Math.abs(x),.08,.22)*T.MathUtils.smoothstep(y,1.26,1.38);
-            positions.setXYZ(i,x*(1+.09*shoulder),y+.031*shoulder,positions.getZ(i)*(1+.12*shoulder));
+            positions.setXYZ(i,x*(1+.22*shoulder+.12*hem),y+.035*shoulder-scallop,positions.getZ(i)*(1+.12*shoulder));
           }
           cloth.computeVertexNormals();
           o.geometry=cloth;detailGeometries.push(cloth);
@@ -39,10 +42,10 @@ function Portrait({motion,mode,onReady,onFail}:Omit<Props,'active'>){
         const old=o.material as T.MeshStandardMaterial;
         if(!Array.isArray(old)){
           const mat=old.clone();mat.envMapIntensity=.6;
-          if(old.name==='Cape - midnight twill'){mat.color.set('#202b36');mat.roughness=.94;mat.metalness=.02;}
-          if(old.name==='Armor - ballistic graphite'){mat.color.set('#30394a');mat.roughness=.36;mat.metalness=.52;}
-          if(old.name==='Snow_Shirt'){mat.color.set('#171a21');mat.roughness=.78;}
-          if(old.name==='Snow_BodySkin'){mat.color.set('#282d33');mat.roughness=.86;}
+          if(old.name==='Cape - midnight twill'){mat.color.set('#0d0e10');mat.roughness=.94;mat.metalness=.02;}
+          if(old.name==='Armor - ballistic graphite'){mat.color.set('#191b1e');mat.roughness=.36;mat.metalness=.52;}
+          if(old.name==='Snow_Shirt'){mat.color.set('#111214');mat.roughness=.78;}
+          if(old.name==='Snow_BodySkin'){mat.color.set('#151618');mat.roughness=.86;}
           if(old.name==='Snow_Skin'){mat.color.setRGB(1.38,1.26,1.16);mat.roughness=.72;mat.metalness=0;}
           if(old.name==='Snow_Lips'){mat.color.set('#714141');mat.roughness=.74;}
           if(old.name==='Snow_Eyes')mat.roughness=.17;
@@ -54,9 +57,9 @@ function Portrait({motion,mode,onReady,onFail}:Omit<Props,'active'>){
     scene.add(hood);
     bones.Head.attach(hood);
     hood.traverse(part=>{if(part instanceof T.Mesh)detailGeometries.push(part.geometry);});
-    const plateMaterial=new T.MeshStandardMaterial({color:'#3b4650',metalness:.52,roughness:.38,side:T.DoubleSide});
-    const inlayMaterial=new T.MeshStandardMaterial({color:'#8c928e',metalness:.58,roughness:.34,side:T.DoubleSide});
-    const grooveMaterial=new T.MeshStandardMaterial({color:'#202633',metalness:.42,roughness:.48,side:T.DoubleSide});
+    const plateMaterial=new T.MeshStandardMaterial({color:'#25272a',metalness:.52,roughness:.38,side:T.DoubleSide});
+    const inlayMaterial=new T.MeshStandardMaterial({color:'#414347',metalness:.58,roughness:.34,side:T.DoubleSide});
+    const grooveMaterial=new T.MeshStandardMaterial({color:'#141517',metalness:.42,roughness:.48,side:T.DoubleSide});
     const addPlate=(side:-1|0|1,points:[number,number][],material:T.Material,depth=.009,centerY=1.37,centerZ=.158)=>{
       const shape=new T.Shape();
       points.forEach(([x,y],i)=>i===0?shape.moveTo(x,y):shape.lineTo(x,y));
@@ -78,11 +81,11 @@ function Portrait({motion,mode,onReady,onFail}:Omit<Props,'active'>){
       scene.add(mesh);
       bones.Chest.attach(mesh);
     };
-    const plateOutline:[[number,number],[number,number],[number,number],[number,number],[number,number],[number,number],[number,number]]=[
-      [.008,.046],[.035,.051],[.064,.032],[.062,.004],[.045,-.026],[.02,-.033],[.009,-.008]
+    const plateOutline:[number,number][]=[
+      [-.028,.018],[.032,.053],[.103,.045],[.132,.014],[.107,-.015],[.027,-.045],[-.024,-.024]
     ];
     const plateInlay:[[number,number],[number,number],[number,number],[number,number]]=[
-      [.013,.041],[.036,.044],[.051,.03],[.027,.032]
+      [.033,.043],[.099,.036],[.112,.022],[.057,.029]
     ];
     const plateGrooves:[number,number][][]=[
       [[.041,.014],[.056,.02],[.054,.015],[.04,.009]],
@@ -117,22 +120,22 @@ function Portrait({motion,mode,onReady,onFail}:Omit<Props,'active'>){
       belt.add(pocket);
     }
     scene.add(belt);bones.Root.attach(belt);
-    const crestShape=new T.Shape();
-    crestShape.moveTo(-.016,.005);
-    crestShape.lineTo(.021,.027);
-    crestShape.lineTo(.012,.009);
-    crestShape.lineTo(-.006,-.003);
-    crestShape.lineTo(.009,.001);
-    crestShape.lineTo(-.014,-.028);
-    crestShape.closePath();
-    const crestGeometry=new T.ShapeGeometry(crestShape);
-    const crestMaterial=new T.MeshStandardMaterial({color:'#ebb877',metalness:.46,roughness:.3,emissive:'#a75a28',emissiveIntensity:.12,side:T.DoubleSide});
-    const crest=new T.Mesh(crestGeometry,crestMaterial);
-    crest.name='Canary night-beacon crest';
-    crest.position.set(0,1.338,.172);
-    scene.add(crest);
-    bones.Chest.attach(crest);
-    return {scene,bones,rest,crestGeometry,crestMaterial,detailGeometries};
+    // The swept fins ride the forearm bones in both the standing and seated poses.
+    for(const [side,joint] of [[1,'ForearmL'],[-1,'ForearmR']] as const){
+      const guards=new T.Group();
+      for(let i=0;i<3;i++){
+        const x=.49+i*.045;
+        const fin=new T.Shape();
+        fin.moveTo(0,0);fin.lineTo(.027,.001);fin.lineTo(-.013,.075-i*.012);fin.closePath();
+        const geometry=new T.ExtrudeGeometry(fin,{depth:.009,bevelEnabled:false});
+        geometry.rotateX(-Math.PI/2);geometry.scale(side,1,1);
+        detailGeometries.push(geometry);
+        const mesh=new T.Mesh(geometry,plateMaterial);
+        mesh.position.set(side*x,1.346,-.043);guards.add(mesh);
+      }
+      scene.add(guards);bones[joint].attach(guards);
+    }
+    return {scene,bones,rest,detailGeometries};
   },[gltf.scene]);
   const workstation=useMemo(()=>createWorkstation(),[]);
   const group=useRef<T.Group>(null),body=useRef<T.Group>(null),painted=useRef(false);
@@ -163,7 +166,7 @@ function Portrait({motion,mode,onReady,onFail}:Omit<Props,'active'>){
     invalidate();
   },[size,invalidate,gl,mobile]);
   useEffect(()=>{workstation.selectScreen(mode);invalidate();},[workstation,mode,invalidate]);
-  useEffect(()=>()=>{workstation.dispose();character.crestGeometry.dispose();character.detailGeometries.forEach(geometry=>geometry.dispose());character.scene.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))o.material.dispose();});},[workstation,character]);
+  useEffect(()=>()=>{workstation.dispose();character.detailGeometries.forEach(geometry=>geometry.dispose());character.scene.traverse(o=>{if(o instanceof T.Mesh&&!Array.isArray(o.material))o.material.dispose();});},[workstation,character]);
   useFrame(({camera,clock},delta)=>{
     if(!group.current||!body.current)return;
     // Reduce only the drawing buffer after sustained slow frames. Text stays at native resolution.
@@ -213,12 +216,11 @@ function Portrait({motion,mode,onReady,onFail}:Omit<Props,'active'>){
     const idleYaw=Math.sin(idleTime*.42)*.09;
     const idlePitch=Math.sin(idleTime*.31+.8)*.03;
     const cursorYaw=lerp(.32,.20,work),cursorPitch=lerp(.16,.12,work);
-    character.crestMaterial.emissiveIntensity=.12+Math.sin(idleTime*1.1)*.025;
     pose.current.yaw=lerp(pose.current.yaw,motion.current.x*cursorYaw-work*.12+idleYaw,k);
     pose.current.pitch=lerp(pose.current.pitch,motion.current.y*cursorPitch+work*.10+idlePitch,k);
     const head=character.bones.Head;
     head.quaternion.copy(headRest).multiply(headRotation.setFromEuler(headAngles.set(pose.current.pitch,pose.current.yaw,0)));
-    head.scale.setScalar(1.13);
+    head.scale.setScalar(1.035);
     if(p!==pose.current.progress){
       gl.shadowMap.needsUpdate=!mobile;
       pose.current.progress=p;
@@ -242,10 +244,10 @@ function Portrait({motion,mode,onReady,onFail}:Omit<Props,'active'>){
   });
   return <>
     <ambientLight intensity={.22}/>
-    <hemisphereLight args={['#d3e2dd','#29211a',.96]}/>
-    <directionalLight position={[-2.8,5.2,4.8]} intensity={3.4} color="#ffe3c3" castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.001} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={7} shadow-camera-bottom={-3}/>
-    <directionalLight position={[-4,3.8,1]} intensity={1.35} color="#86c8c0"/>
-    <directionalLight position={[2,4.4,-3]} intensity={3.6} color="#ffc38b"/>
+    <hemisphereLight args={['#d9dfe8','#17191c',.76]}/>
+    <directionalLight position={[-2.8,5.2,4.8]} intensity={2.75} color="#eceff3" castShadow shadow-mapSize={[1024,1024]} shadow-bias={-.001} shadow-camera-left={-6} shadow-camera-right={6} shadow-camera-top={7} shadow-camera-bottom={-3}/>
+    <directionalLight position={[-4,3.8,1]} intensity={1.05} color="#aebed4"/>
+    <directionalLight position={[2,4.4,-3]} intensity={3.1} color="#cbd9ed"/>
     <group ref={group}><group ref={body} scale={2.2}><primitive object={character.scene} dispose={null}/></group><primitive object={workstation.desk} dispose={null}/></group>
     <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.2,0]} receiveShadow><planeGeometry args={[200,200]}/><shadowMaterial transparent opacity={.35}/></mesh>
   </>;

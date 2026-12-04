@@ -55,7 +55,8 @@ test('command palette is usable entirely by keyboard',async({page})=>{
   await expect(page.locator('#stack')).toBeInViewport();
 });
 
-test('portrait scene loads in both motion preferences and fits viewport',async({page},info)=>{
+test('portrait scene fits the viewport in normal motion',async({page},info)=>{
+  test.skip(info.project.name==='reduced');
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   const failed:string[]=[];page.on('response',r=>{if(r.status()>=400)failed.push(r.url());});
   await page.goto(base+'/es/');
@@ -68,7 +69,8 @@ test('portrait scene loads in both motion preferences and fits viewport',async({
   await capture(page,info.project.name+'-hero');
 });
 
-test('the first portrait breathes automatically before any input',async({page})=>{
+test('the first portrait breathes automatically before any input',async({page},info)=>{
+  test.skip(info.project.name==='reduced');
   await page.goto(base+'/es/');
   const canvas=page.locator('.studio-canvas canvas');
   await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
@@ -111,30 +113,19 @@ test('cursor, camera, pose and horizontal scroll respond to actual input',async(
   await capture(page,'desktop-gallery-final');
 });
 
-test('system reduced motion still animates the scene and keeps all work accessible',async({page},info)=>{
+test('reduced motion presents the portrait and all projects without WebGL',async({page},info)=>{
   test.skip(info.project.name!=='reduced');
+  const models:string[]=[];
+  page.on('request',req=>{if(req.url().endsWith('.glb'))models.push(req.url());});
   await page.goto(base+'/es/');
-  await expect(page.locator('main')).toHaveAttribute('data-reduced','false');
-  await expect(page.locator('.motion-toggle')).toHaveCount(0);
-  await expect(page.locator('#projects')).toHaveClass(/is-pinned/);
-  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
-  const canvas=page.locator('.studio-canvas canvas');
-  await expect(canvas).toBeVisible();
-  const chest=await canvas.getAttribute('data-chest-scale');
-  await expect(canvas).not.toHaveAttribute('data-chest-scale',chest!);
-  await page.mouse.move(80,400);
-  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeLessThan(-.10);
-  await page.mouse.move(1350,400);
-  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeGreaterThan(.10);
-  const openingZ=Number(await canvas.getAttribute('data-camera-z'));
-  await page.locator('#specialties').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
-  await expect.poll(async()=>Number(await canvas.getAttribute('data-camera-z'))).toBeGreaterThan(openingZ+2);
-  await expect(page.locator('.work-card')).toHaveCount(3);
-  await page.locator('#projects').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
-  for(const name of ['ClientFlow','Notyx Logs','Notyx FPS Booster']){
+  await expect(page.locator('main')).toHaveAttribute('data-reduced','true');
+  await expect(page.locator('.studio-poster')).toBeVisible();
+  await expect(page.locator('.studio-canvas canvas')).toHaveCount(0);
+  await expect(page.locator('#projects')).not.toHaveClass(/is-pinned/);
+  await page.locator('#projects').evaluate(el=>el.scrollIntoView());
+  for(const name of ['ClientFlow','Notyx Logs','Notyx FPS Booster'])
     await expect(page.getByRole('heading',{name,exact:true})).toBeInViewport();
-    if(name!=='Notyx FPS Booster')await page.getByRole('button',{name:'Siguiente proyecto'}).click();
-  }
+  expect(models).toEqual([]);
   await capture(page,'reduced-gallery');
 });
 
@@ -167,6 +158,8 @@ test('WebGL failure preserves human poster, navigation and project access',async
   await expect(page.locator('.studio-stage')).toHaveAttribute('data-fallback','webgl',{timeout:30000});
   await expect(page.locator('.studio-poster')).toBeVisible();
   await expect(page.getByRole('heading',{level:1})).toBeVisible();
+  await page.getByRole('link',{name:'Explorar proyectos'}).click();
+  await expect(page.getByRole('heading',{name:'ClientFlow',exact:true})).toBeInViewport();
   await page.getByRole('button',{name:'ClientFlow',exact:true}).click();
   await expect(page.getByRole('dialog',{name:'ClientFlow'})).toBeVisible();
 });

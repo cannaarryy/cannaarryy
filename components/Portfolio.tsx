@@ -1,10 +1,19 @@
 'use client';
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, useSyncExternalStore} from 'react';
 import {Command} from 'cmdk';
 import type {Locale, Project} from '@/lib/project-schema';
 import {dictionaries} from '@/lib/i18n';
 import AvatarStory from './avatar/AvatarStory';
 import WorkGallery from './studio/WorkGallery';
+
+const query='(prefers-reduced-motion: reduce)';
+function subscribeMotion(listener:()=>void) {
+  const media=window.matchMedia(query);
+  media.addEventListener('change',listener);
+  return ()=>media.removeEventListener('change',listener);
+}
+const readMotion=()=>window.matchMedia(query).matches;
+const staticFirstPaint=()=>true;
 
 const stack = [
   ['Interface', 'React / TypeScript / HTML / CSS'],
@@ -16,6 +25,7 @@ const stack = [
 export default function Portfolio({locale, projects}: {locale: Locale; projects: Project[]}) {
   const es = locale === 'es', d = dictionaries[locale];
   const base = process.env.NEXT_PUBLIC_BASE_PATH || '', other = es ? 'en' : 'es';
+  const reduced=useSyncExternalStore(subscribeMotion,readMotion,staticFirstPaint);
   const [palette, setPalette] = useState(false);
   const [selected, setSelected] = useState<Project | null>(null);
   const panel = useRef<HTMLDialogElement>(null);
@@ -36,7 +46,7 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
   }, [selected]);
   function navigate(id: string) {
     setPalette(false);
-    document.getElementById(id)?.scrollIntoView({behavior:'smooth'});
+    document.getElementById(id)?.scrollIntoView({behavior:reduced?'instant':'smooth'});
   }
   return <>
     <a className="skip" href="#projects">{es?'Saltar a los proyectos':'Skip to projects'}</a>
@@ -48,9 +58,9 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
         <button className="command-toggle" onClick={()=>setPalette(true)} aria-label={d.commands}>⌘ K</button>
       </div>
     </header>
-    <main id="main" data-reduced="false">
-      <AvatarStory locale={locale}/>
-      <WorkGallery projects={projects} locale={locale} onOpen={setSelected}/>
+    <main id="main" data-reduced={reduced}>
+      <AvatarStory key={String(reduced)} locale={locale} reduced={reduced}/>
+      <WorkGallery reduced={reduced} projects={projects} locale={locale} onOpen={setSelected}/>
       <section id="stack" className="stack-section shell">
         <div className="section-kicker">{es?'LA CAJA DE HERRAMIENTAS':'THE TOOLBOX'}</div>
         <div className="stack-layout"><h2>{es?<>Conectar.<br/>Construir.<br/><em>Aprender.</em></>:<>Connect.<br/>Build.<br/><em>Learn.</em></>}</h2><div className="stack-list">{stack.map(([a,b])=><div key={a}><span>{a}</span><p>{b}</p></div>)}<p className="stack-note">{es?'Cada proyecto es una oportunidad para entender una pieza más del sistema.':'Every project is a chance to understand another part of the system.'}</p></div></div>

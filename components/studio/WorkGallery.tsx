@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import type {Locale,Project} from '@/lib/project-schema';
 import ProjectVisual from './ProjectVisual';
 
-export default function WorkGallery({projects,locale,onOpen}:{projects:Project[];locale:Locale;onOpen:(project:Project)=>void}){
+export default function WorkGallery({projects,locale,reduced,onOpen}:{reduced:boolean;projects:Project[];locale:Locale;onOpen:(project:Project)=>void}){
   const section=useRef<HTMLElement>(null),track=useRef<HTMLDivElement>(null);
   const progress=useRef<HTMLDivElement>(null),current=useRef(0);
   const [index,setIndex]=useState(0);
@@ -14,7 +14,7 @@ export default function WorkGallery({projects,locale,onOpen}:{projects:Project[]
     const media=matchMedia('(min-width: 1000px) and (min-height: 700px)');
     let raf=0;
     const measure=()=>{
-      const pin=media.matches;
+      const pin=media.matches&&!reduced;
       setPinned(pin);
       if(!pin){el.style.removeProperty('height');rail.style.removeProperty('transform');return;}
       const distance=Math.max(0,rail.scrollWidth-innerWidth);
@@ -23,7 +23,7 @@ export default function WorkGallery({projects,locale,onOpen}:{projects:Project[]
     };
     const update=()=>{
       raf=0;
-      if(!media.matches)return;
+      if(!media.matches||reduced)return;
       const distance=Math.max(0,rail.scrollWidth-innerWidth);
       const x=Math.max(0,Math.min(distance,-el.getBoundingClientRect().top));
       rail.style.transform='translate3d(-'+x+'px,0,0)';
@@ -47,15 +47,15 @@ export default function WorkGallery({projects,locale,onOpen}:{projects:Project[]
     window.addEventListener('resize',measure);
     window.addEventListener('scroll',schedule,{passive:true});
     return()=>{observer.disconnect();cancelAnimationFrame(raf);viewport?.removeEventListener('scroll',swipe);media.removeEventListener('change',measure);window.removeEventListener('resize',measure);window.removeEventListener('scroll',schedule);el.style.removeProperty('height');rail.style.removeProperty('transform');};
-  },[projects.length]);
+  },[projects.length,reduced]);
   function go(next:number){
     const target=Math.max(0,Math.min(projects.length-1,next));
     const el=section.current,rail=track.current;if(!el||!rail)return;
     if(pinned){
       const distance=Math.max(0,rail.scrollWidth-innerWidth);
-      window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top+distance*target/(projects.length-1),behavior:'smooth'});
+      window.scrollTo({top:window.scrollY+el.getBoundingClientRect().top+distance*target/(projects.length-1),behavior:reduced?'instant':'smooth'});
     }else{
-      rail.children[target]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});
+      rail.children[target]?.scrollIntoView({behavior:reduced?'instant':'smooth',block:'nearest',inline:'start'});
       current.current=target;setIndex(target);
     }
   }
