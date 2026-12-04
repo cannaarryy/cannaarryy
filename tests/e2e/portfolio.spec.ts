@@ -113,19 +113,19 @@ test('cursor, camera, pose and horizontal scroll respond to actual input',async(
   await capture(page,'desktop-gallery-final');
 });
 
-test('reduced motion presents the portrait and all projects without WebGL',async({page},info)=>{
+test('reduced motion keeps the animated portrait and shows all projects',async({page},info)=>{
   test.skip(info.project.name!=='reduced');
-  const models:string[]=[];
-  page.on('request',req=>{if(req.url().endsWith('.glb'))models.push(req.url());});
   await page.goto(base+'/es/');
   await expect(page.locator('main')).toHaveAttribute('data-reduced','true');
-  await expect(page.locator('.studio-poster')).toBeVisible();
-  await expect(page.locator('.studio-canvas canvas')).toHaveCount(0);
+  await expect(page.locator('.studio-stage')).toHaveAttribute('data-ready','true',{timeout:30000});
+  const canvas=page.locator('.studio-canvas canvas');
+  await expect(canvas).toBeVisible();
+  const chest=await canvas.getAttribute('data-chest-scale');
+  await expect(canvas).not.toHaveAttribute('data-chest-scale',chest!);
   await expect(page.locator('#projects')).not.toHaveClass(/is-pinned/);
   await page.locator('#projects').evaluate(el=>el.scrollIntoView());
   for(const name of ['ClientFlow','Notyx Logs','Notyx FPS Booster'])
     await expect(page.getByRole('heading',{name,exact:true})).toBeInViewport();
-  expect(models).toEqual([]);
   await capture(page,'reduced-gallery');
 });
 

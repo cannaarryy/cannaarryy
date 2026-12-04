@@ -14,11 +14,12 @@ export default function AvatarStory({locale,reduced}:{locale:Locale;reduced:bool
   const [mode,setMode]=useState(0), [ready,setReady]=useState(false), [failed,setFailed]=useState(false), [active,setActive]=useState(true);
   useEffect(()=>{
     const el=story.current;
-    if(!el||reduced)return;
+    if(!el)return;
     const syncActive=()=>setActive(storyInView.current&&document.visibilityState==='visible');
     const observer=new IntersectionObserver(([entry])=>{storyInView.current=entry.isIntersecting;syncActive();},{rootMargin:'100px'});
     observer.observe(el);
     document.addEventListener('visibilitychange',syncActive);
+    if(reduced)return()=>{observer.disconnect();document.removeEventListener('visibilitychange',syncActive);};
     syncActive();
     const revealObserver=new IntersectionObserver(entries=>{
       entries.forEach(entry=>entry.target.classList.toggle('is-in-view',entry.isIntersecting));
@@ -49,10 +50,10 @@ export default function AvatarStory({locale,reduced}:{locale:Locale;reduced:bool
     return()=>{observer.disconnect();revealObserver.disconnect();document.removeEventListener('visibilitychange',syncActive);chapters.forEach(chapter=>chapter.classList.remove('is-in-view'));delete el.dataset.motion;cancelAnimationFrame(raf);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);window.removeEventListener('pointermove',pointer);document.removeEventListener('pointerleave',leave);};
   },[reduced]);
   return <section ref={story} className="avatar-story" id="home" aria-label={locale==='es'?'Presentación interactiva':'Interactive introduction'}>
-    <div className="studio-stage" role="img" aria-label={c.portrait} data-ready={!reduced&&ready&&!failed} data-fallback={failed?'webgl':undefined}>
+    <div className="studio-stage" role="img" aria-label={c.portrait} data-ready={ready&&!failed} data-fallback={failed?'webgl':undefined}>
       <div className="studio-halo"/>
       <div className="studio-poster" style={{backgroundImage:'url('+base+'/avatar/snow-poster.webp)'}}/>
-      {!reduced&&!failed&&<AvatarScene motion={motion} mode={mode} active={active} onReady={()=>setReady(true)} onFail={()=>setFailed(true)}/>}
+      {!failed&&<AvatarScene motion={motion} mode={mode} active={active} onReady={()=>setReady(true)} onFail={()=>setFailed(true)}/>}
       <div className="studio-shade"/>
     </div>
     <div className="studio-chapters">
