@@ -59,7 +59,7 @@ export default function Portfolio({locale, projects}: {locale: Locale; projects:
       </div>
     </header>
     <main id="main" data-reduced={reduced}>
-      <AvatarStory key={String(reduced)} locale={locale} reduced={reduced}/>
+      <AvatarStory locale={locale}/>
       <WorkGallery reduced={reduced} projects={projects} locale={locale} onOpen={setSelected}/>
       <section id="stack" className="stack-section shell">
         <div className="section-kicker">{es?'LA CAJA DE HERRAMIENTAS':'THE TOOLBOX'}</div>

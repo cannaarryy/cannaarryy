@@ -113,7 +113,7 @@ test('cursor, camera, pose and horizontal scroll respond to actual input',async(
   await capture(page,'desktop-gallery-final');
 });
 
-test('reduced motion keeps the animated portrait and shows all projects',async({page},info)=>{
+test('reduced motion keeps full avatar animation and shows all projects',async({page},info)=>{
   test.skip(info.project.name!=='reduced');
   await page.goto(base+'/es/');
   await expect(page.locator('main')).toHaveAttribute('data-reduced','true');
@@ -122,6 +122,15 @@ test('reduced motion keeps the animated portrait and shows all projects',async({
   await expect(canvas).toBeVisible();
   const chest=await canvas.getAttribute('data-chest-scale');
   await expect(canvas).not.toHaveAttribute('data-chest-scale',chest!);
+  await page.mouse.move(80,400);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeLessThan(-.1);
+  await page.mouse.move(1350,400);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-head-yaw'))).toBeGreaterThan(.1);
+  const openingZ=Number(await canvas.getAttribute('data-camera-z'));
+  await page.locator('#specialties').evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-progress'))).toBeGreaterThan(.2);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-camera-z'))).toBeGreaterThan(openingZ+2);
+  await expect.poll(async()=>Number(await canvas.getAttribute('data-desk-y'))).toBeGreaterThan(-.2);
   await expect(page.locator('#projects')).not.toHaveClass(/is-pinned/);
   await page.locator('#projects').evaluate(el=>el.scrollIntoView());
   for(const name of ['ClientFlow','Notyx Logs','Notyx FPS Booster'])
